@@ -464,35 +464,77 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? `Hasil Pemeriksaan Siap • ${numRegions} Bagian Dianalisis`
                 : `Hasil Pemeriksaan Siap • Analisis Kanopi`;
         }
+        // 2. Primary Indication Bento (Zero-Lesion Canopy Gating)
+        const isNonPlant = result.overall_status === 'REJECTED_NON_PLANT';
 
-        // 2. Primary Indication Bento
-        const dominantDiag = result.final_diagnosis || determineDominantDiagnosis(regions);
-        const indTitle = friendlyDiseaseName(dominantDiag);
-        const indSci = scientificDiseaseName(dominantDiag);
+        let dominantDiag = null;
+        let indTitle = '';
+        let indSci = '';
+
+        if (isNonPlant) {
+            // 1. Objek bukan daun tanaman (Prabowo, kantor, perabot, logo)
+            indTitle = 'Tidak Dikenali Model';
+            indSci = '(Bukan Daun Tanaman Tomat)';
+        } else if (acceptedCount > 0 && result.final_diagnosis) {
+            // 2. Ada lesi bercak yang terbukti sah oleh ResNet & DeepKNN
+            dominantDiag = result.final_diagnosis;
+            indTitle = friendlyDiseaseName(dominantDiag);
+            indSci = scientificDiseaseName(dominantDiag);
+        } else if (numRegions === 0) {
+            // 3. Daun/kanopi sehat murni tanpa lesi (NO_BOX)
+            dominantDiag = 'Healthy';
+            indTitle = 'Healthy';
+            indSci = '(Diagnosis Awal: Sehat / Bebas Gejala Penyakit)';
+        } else {
+            // 4. Ada kotak lesi terdeteksi tetapi belum mencapai ambang verifikasi sah (Perlu Dicek)
+            dominantDiag = 'Review';
+            indTitle = 'Perlu Pemeriksaan Lapangan';
+            indSci = `(Terdeteksi Gejala Mencurigakan • 0/${numRegions} Daun Terverifikasi)`;
+        }
 
         if (mainDiagnosisTitle) mainDiagnosisTitle.innerText = indTitle;
         if (mainDiagnosisScientific) mainDiagnosisScientific.innerText = indSci;
 
         if (mainDiagnosisSignificance) {
-            mainDiagnosisSignificance.innerText = numRegions > 0 
-                ? `${acceptedCount} / ${numRegions} Daun`
-                : `Analisis Kanopi Penuh`;
+            if (isNonPlant) {
+                mainDiagnosisSignificance.innerText = 'Objek Non-Tanaman';
+            } else if (numRegions === 0) {
+                mainDiagnosisSignificance.innerText = 'Analisis Kanopi Penuh';
+            } else {
+                mainDiagnosisSignificance.innerText = `${acceptedCount} / ${numRegions} Daun`;
+            }
+        }
+
+        if (mainDiagnosisBadge) {
+            if (isNonPlant) {
+                mainDiagnosisBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm';
+            } else if (acceptedCount > 0 || numRegions === 0) {
+                mainDiagnosisBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm';
+            } else {
+                mainDiagnosisBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold';
+            }
         }
 
         if (mainDiagnosisBadgeText) {
-            if (result.overall_status === 'UNKNOWN' || result.overall_status === 'LOW_QUALITY' || !dominantDiag) {
-                mainDiagnosisBadgeText.innerText = 'Tidak Dikenali Model';
+            if (isNonPlant) {
+                mainDiagnosisBadgeText.innerText = 'Bukan Daun Tomat';
+            } else if (acceptedCount > 0 && result.final_diagnosis) {
+                mainDiagnosisBadgeText.innerText = 'Diagnosis Awal Terverifikasi';
+            } else if (numRegions === 0) {
+                mainDiagnosisBadgeText.innerText = 'Diagnosis Awal Terverifikasi';
             } else {
-                mainDiagnosisBadgeText.innerText = acceptedCount > 0 
-                    ? 'Indikasi Utama Terverifikasi' 
-                    : 'Perlu Pemeriksaan Lapangan';
+                mainDiagnosisBadgeText.innerText = 'Diagnosis Awal: Perlu Dicek';
             }
         }
 
         // 3. Arti Diagnosa & Rekomendasi
         if (whatMeansText) {
-            if ((dominantDiag === 'Healthy' || dominantDiag === 'Sehat' || String(dominantDiag).toLowerCase().includes('sehat'))) {
-                whatMeansText.innerText = 'Pola pada daun konsisten dengan jaringan daun tomat yang sehat dan berklorofil baik.';
+            if (isNonPlant) {
+                whatMeansText.innerText = 'Foto tidak teridentifikasi sebagai daun tanaman tomat (proporsi warna hijau klorofil alami tidak terdeteksi).';
+            } else if (dominantDiag === 'Healthy') {
+                whatMeansText.innerText = 'Pola pada daun konsisten dengan jaringan daun tomat yang sehat, berklorofil baik, dan bebas dari bercak lesi penyakit.';
+            } else if (dominantDiag === 'Review') {
+                whatMeansText.innerText = 'Sistem mendeteksi adanya anomali atau pola bercak pada helai daun, namun tingkat keyakinan model belum mencapai ambang batas verifikasi otomatis. Diperlukan konfirmasi langsung di kebun.';
             } else if (dominantDiag) {
                 whatMeansText.innerText = `Terdeteksi pola bercak nekrotik dan perubahan warna khas ${indTitle}. Disarankan periksa permukaan atas dan bawah helai daun.`;
             } else {
@@ -501,21 +543,37 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (whatMeansNoteText) {
-            whatMeansNoteText.innerText = acceptedCount > reviewCount
-                ? 'Ambang keyakinan model terpenuhi'
-                : 'Diperlukan konfirmasi langsung di kebun';
+            if (isNonPlant) {
+                whatMeansNoteText.innerText = 'Foto tidak memenuhi syarat daun tomat';
+            } else if (numRegions === 0 || acceptedCount > 0) {
+                whatMeansNoteText.innerText = 'Diagnosis awal terindikasi kuat';
+            } else {
+                whatMeansNoteText.innerText = 'Diperlukan konfirmasi langsung di kebun';
+            }
         }
 
         if (actionSteps) {
-            if ((dominantDiag === 'Healthy' || dominantDiag === 'Sehat' || String(dominantDiag).toLowerCase().includes('sehat'))) {
+            if (isNonPlant) {
+                actionSteps.innerHTML = `
+                    <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">1.</span><span>Pastikan memotret tanaman tomat asli di kebun.</span></li>
+                    <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">2.</span><span>Ambil foto dari jarak dekat (close-up) dengan pencahayaan cukup.</span></li>
+                    <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">3.</span><span>Hindari memotret objek selain tanaman (manusia, perabot, logo).</span></li>
+                `;
+            } else if (dominantDiag === 'Healthy') {
                 actionSteps.innerHTML = `
                     <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">1.</span><span>Pertahankan sanitasi dan drainase lahan yang baik.</span></li>
                     <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">2.</span><span>Lakukan pemantauan berkala tiap 3-5 hari.</span></li>
                     <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">3.</span><span>Pastikan sirkulasi udara antar bedengan lancar.</span></li>
                 `;
+            } else if (dominantDiag === 'Review') {
+                actionSteps.innerHTML = `
+                    <li class="flex items-start gap-1.5"><span class="font-semibold text-tertiary">1.</span><span>Periksa area daun bertanda kotak oranye secara langsung.</span></li>
+                    <li class="flex items-start gap-1.5"><span class="font-semibold text-tertiary">2.</span><span>Jika ada bercak cokelat/kering atau bintik basah, segera isolasi tanaman.</span></li>
+                    <li class="flex items-start gap-1.5"><span class="font-semibold text-tertiary">3.</span><span>Jika daun tampak hijau bersih normal, pantau berkala 3-5 hari ke depan.</span></li>
+                `;
             } else {
                 actionSteps.innerHTML = `
-                    <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">1.</span><span>Periksa area daun bertanda oranye / merah.</span></li>
+                    <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">1.</span><span>Periksa area daun bertanda kotak hijau/oranye.</span></li>
                     <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">2.</span><span>Pangkas atau isolasi daun yang mengalami lesi parah.</span></li>
                     <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">3.</span><span>Konsultasi dengan petugas PPL untuk penanganan fungisida/bakterisida yang tepat.</span></li>
                 `;
@@ -624,11 +682,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const heightPct = (((y2 - y1) / imgH) * 100).toFixed(3);
 
             const isAccepted = isRegionAccepted(r);
-            const boxColor = isAccepted ? '#00855d' : '#da3437';
+            const boxColor = isAccepted ? '#00855d' : '#d97706';
             const regNum = r.region_id !== undefined ? r.region_id + 1 : idx + 1;
             const shortName = friendlyDiseaseName(r.final_diagnosis || r.resnet_class || r.resnet_label || 'Daun');
             const conf = r.resnet_confidence || r.resnet_prob || r.resnet_conf || r.yolo_confidence || r.yolo_conf || 0.85;
             const confPct = Math.round(conf <= 1 ? conf * 100 : conf);
+            const tagLabel = isAccepted 
+                ? `#${regNum} ${shortName} ${confPct}%`
+                : `#${regNum} Perlu Cek • ${shortName} ${confPct}%`;
 
             const isTopEdge = parseFloat(topPct) < 4.5;
             const labelPositionStyle = isTopEdge
@@ -647,7 +708,7 @@ document.addEventListener('DOMContentLoaded', () => {
             boxEl.style.boxSizing = 'border-box';
             boxEl.style.borderRadius = '2px';
             boxEl.style.border = `2px solid ${boxColor}`;
-            boxEl.style.backgroundColor = isAccepted ? 'rgba(0, 133, 93, 0.08)' : 'rgba(218, 52, 55, 0.08)';
+            boxEl.style.backgroundColor = isAccepted ? 'rgba(0, 133, 93, 0.08)' : 'rgba(217, 119, 6, 0.08)';
             boxEl.style.zIndex = '10';
 
             boxEl.onclick = (e) => {
@@ -658,12 +719,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             boxEl.onmouseenter = () => {
                 if (selectedRegionIdx !== idx) {
-                    boxEl.style.backgroundColor = isAccepted ? 'rgba(0, 133, 93, 0.20)' : 'rgba(218, 52, 55, 0.20)';
+                    boxEl.style.backgroundColor = isAccepted ? 'rgba(0, 133, 93, 0.20)' : 'rgba(217, 119, 6, 0.20)';
                 }
             };
             boxEl.onmouseleave = () => {
                 if (selectedRegionIdx !== idx) {
-                    boxEl.style.backgroundColor = isAccepted ? 'rgba(0, 133, 93, 0.08)' : 'rgba(218, 52, 55, 0.08)';
+                    boxEl.style.backgroundColor = isAccepted ? 'rgba(0, 133, 93, 0.08)' : 'rgba(217, 119, 6, 0.08)';
                 }
             };
 
@@ -684,7 +745,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     align-items: center;
                     gap: 3px;
                 ">
-                    <span style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif;">#${regNum} ${shortName} ${confPct}%</span>
+                    <span style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif;">${tagLabel}</span>
                 </div>
             `;
             bboxContainer.appendChild(boxEl);

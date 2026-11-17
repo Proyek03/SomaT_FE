@@ -136,7 +136,7 @@
         </div>
         <div class="flex flex-col">
           <span class="font-headline-sm text-headline-sm text-on-surface leading-none tracking-tight">SomaT</span>
-          <span class="font-label-sm text-label-sm text-on-surface-variant leading-none mt-1">Sistem Diagnosa Daun Tomat AI</span>
+          <span class="font-label-sm text-label-sm text-on-surface-variant leading-none mt-1">Sistem Diagnosis Awal Daun Tomat AI</span>
         </div>
       </a>
 
@@ -146,7 +146,7 @@
           Pemeriksaan Tanaman
         </a>
         <a href="history.html" class="px-space-md py-space-xs bg-primary-container text-on-primary-container font-label-lg text-label-lg rounded-xl shadow-sm transition-all">
-          Riwayat Diagnosa
+          Riwayat Diagnosis Awal
         </a>
       </nav>
 
@@ -174,9 +174,9 @@
         <!-- Top Bar: Title & High-level actions -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-lg bg-surface-container-lowest p-space-lg md:p-space-xl rounded-xl shadow-sm border border-outline-variant/30">
           <div class="flex flex-col max-w-2xl">
-            <h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight leading-tight">Riwayat Pemeriksaan Tanaman Tomat</h1>
+            <h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight leading-tight">Riwayat Diagnosis Awal Daun Tomat</h1>
             <p class="font-body-md text-body-md text-on-surface-variant mt-1.5 leading-relaxed">
-              Daftar catatan hasil foto dan diagnosa kondisi kebun tomat Anda secara berkala agar tanaman tetap sehat dan panen maksimal.
+              Daftar catatan foto dan diagnosis awal kondisi kebun tomat Anda secara berkala agar tanaman tetap sehat dan panen maksimal.
             </p>
           </div>
           <div class="flex items-center flex-shrink-0">
@@ -185,6 +185,12 @@
               <span>+ Periksa Daun Baru</span>
             </a>
           </div>
+        </div>
+
+                <!-- Agronomic Screening Disclaimer Banner -->
+        <div class="flex items-center gap-2.5 p-space-sm bg-surface-container-low rounded-xl text-on-surface-variant font-body-sm text-body-sm border border-outline-variant/30">
+          <span class="material-symbols-outlined text-primary text-[20px] shrink-0">info</span>
+          <span><strong>Pemberitahuan:</strong> Seluruh riwayat analisis merupakan <strong>diagnosis awal</strong> berbasis pemrosesan citra AI untuk membantu monitoring kebun Anda secara berkala.</span>
         </div>
 
         <!-- Main Table Container -->
@@ -236,7 +242,7 @@
               <thead>
                 <tr class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">
                   <th class="py-3 px-space-lg w-20" scope="col">Foto Daun</th>
-                  <th class="py-3 px-space-lg" scope="col">Kondisi / Penyakit</th>
+                  <th class="py-3 px-space-lg" scope="col">Kondisi / Diagnosis Awal</th>
                   <th class="py-3 px-space-lg" scope="col">Status Hasil</th>
                   <th class="py-3 px-space-lg" scope="col">Kondisi Daun</th>
                   <th class="py-3 px-space-lg" scope="col">Waktu Cek</th>
@@ -256,7 +262,7 @@
               <span id="pageShowingText" class="font-semibold text-on-surface">1 - 10</span>
               <span>dari</span>
               <span id="pageTotalText" class="font-semibold text-on-surface">0</span>
-              <span>riwayat hasil diagnosa</span>
+              <span>riwayat hasil diagnosis awal</span>
             </div>
             <div class="flex items-center gap-1.5">
               <button id="prevPageBtn" type="button" class="px-3 py-1.5 rounded-xl bg-surface-container-lowest shadow-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md flex items-center gap-1 transition disabled:opacity-40 disabled:cursor-not-allowed">

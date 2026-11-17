@@ -51,51 +51,67 @@ document.addEventListener('DOMContentLoaded', () => {
     // Friendly mappings matching user's official scientific & farmer nomenclature
     function friendlyDiseaseInfo(name, item) {
         const s = String(name || '').toLowerCase();
-        if (s.includes('unknown') || s.includes('tidak dikenali') || (!name && item && (item.overall_status === 'LOW_QUALITY' || item.overall_status === 'UNKNOWN'))) {
+        // 1. Non plant
+        if (item && item.overall_status === 'REJECTED_NON_PLANT') {
+            return {
+                title: "Tidak Dikenali Model",
+                subtitle: "Bukan Daun Tanaman Tomat"
+            };
+        }
+        // 2. Kanopi rimbun sehat tanpa box (NO_BOX)
+        if (item && item.branch === 'NO_BOX') {
+            return {
+                title: "Healthy",
+                subtitle: "Diagnosis Awal: Sehat (Bebas Gejala)"
+            };
+        }
+        // 3. Daun dengan kotak YOLO tapi lesi belum terverifikasi sah (acceptedCount === 0)
+        if (item && item.branch === 'BOX' && (item.accepted_count || 0) === 0) {
+            return {
+                title: "Perlu Pemeriksaan Lapangan",
+                subtitle: "Diagnosis Awal: Gejala Belum Terkonfirmasi"
+            };
+        }
+        // 4. Low quality foto
+        if (item && item.overall_status === 'LOW_QUALITY') {
             return {
                 title: "Tidak Dikenali Model",
                 subtitle: "Foto buram atau di luar distribusi data"
-            };
-        }
-        if (!name) {
-            return {
-                title: "Tidak Dikenali Model",
-                subtitle: "Indikasi di luar distribusi model"
             };
         }
         // 1. Early Blight (Bercak Kering)
         if (s.includes('early') || s.includes('alternaria') || s.includes('bercak kering')) {
             return {
                 title: "Early Blight",
-                subtitle: "Bercak kering (Alternaria solani)"
+                subtitle: "Diagnosis Awal: Bercak kering (A. solani)"
             };
         }
         // 2. Late Blight (Busuk Daun)
         if (s.includes('late') || s.includes('phytophthora') || s.includes('busuk daun') || s.includes('hawar')) {
             return {
                 title: "Late Blight",
-                subtitle: "Busuk daun / Hawar daun (Phytophthora infestans)"
+                subtitle: "Diagnosis Awal: Busuk daun (P. infestans)"
             };
         }
         // 3. Leaf Mold (Kapang Daun)
         if (s.includes('mold') || s.includes('passalora') || s.includes('kapang daun') || s.includes('beludru')) {
             return {
                 title: "Leaf Mold",
-                subtitle: "Kapang daun / Jamur beludru (Passalora fulva)"
+                subtitle: "Diagnosis Awal: Kapang daun (P. fulva)"
             };
         }
         // 4. Bacterial Spot (Bercak Bakteri)
         if (s.includes('bacterial') || s.includes('xanthomonas') || s.includes('bercak bakteri') || s.includes('kudis')) {
             return {
                 title: "Bacterial Spot",
-                subtitle: "Bercak bakteri / Kudis bakteri (Xanthomonas spp.)"
+                subtitle: "Diagnosis Awal: Bercak bakteri (Xanthomonas)"
             };
         }
         // 5. Healthy (Sehat)
         if (s.includes('healthy') || s.includes('sehat')) {
             return {
                 title: "Healthy",
-                subtitle: "Sehat (Tanaman bebas dari gejala penyakit)"
+                subtitle: "Diagnosis Awal: Sehat (Bebas Gejala)"
             };
         }
         return {
@@ -105,11 +121,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function isSupported(item) {
+        if (item.overall_status === 'REJECTED_NON_PLANT') return false;
+        if (item.branch === 'NO_BOX') return true;
+        if ((item.accepted_count || 0) > 0) return true;
         return item.overall_status === 'SUPPORTED_AGREEMENT' || item.overall_status === 'KNOWN';
     }
 
     function isReview(item) {
-        return item.overall_status === 'SUPPORTED_DISAGREEMENT' || item.overall_status === 'LOW_REGION_SUPPORT_UNCERTAIN';
+        if (item.overall_status === 'REJECTED_NON_PLANT') return false;
+        if (item.branch === 'NO_BOX') return false;
+        return (item.accepted_count || 0) === 0 && (item.review_count || 0) > 0;
     }
 
     // =================================================================
@@ -318,7 +339,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const info = friendlyDiseaseInfo(item.final_diagnosis, item);
         const supported = isSupported(item);
-        const isLowQuality = item.overall_status === 'LOW_QUALITY' || item.overall_status === 'UNKNOWN';
+        const isLowQuality = item.overall_status === 'LOW_QUALITY' || item.overall_status === 'UNKNOWN' || item.overall_status === 'REJECTED_NON_PLANT';
 
         // Image URL
         const imageUrl = item.image_path.startsWith('http') 
@@ -332,18 +353,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Status badge matching index & detail legends
         let statusBadgeHtml = '';
-        if (supported) {
+        if (item.overall_status === 'REJECTED_NON_PLANT') {
+            statusBadgeHtml = `
+                <span class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                    Tidak Dikenali
+                </span>
+            `;
+        } else if (supported) {
             statusBadgeHtml = `
                 <span class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">
                     <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
                     Meyakinkan
-                </span>
-            `;
-        } else if (isLowQuality) {
-            statusBadgeHtml = `
-                <span class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">
-                    <span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
-                    Tidak Dikenali Model
                 </span>
             `;
         } else {
@@ -359,11 +380,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const accepted = item.accepted_count || 0;
         const review = item.review_count || 0;
         let leafSummaryHtml = '';
-        if (isLowQuality) {
+        if (item.overall_status === 'REJECTED_NON_PLANT') {
             leafSummaryHtml = `
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-medium">
                     <span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
-                    Tidak Dikenali Model
+                    Non-Tanaman
+                </span>
+            `;
+        } else if (item.branch === 'NO_BOX') {
+            leafSummaryHtml = `
+                <span class="px-2.5 py-1 rounded-lg bg-secondary-fixed/50 text-on-secondary-fixed-variant font-label-sm text-label-sm font-medium">
+                    Bebas Gejala Penyakit
                 </span>
             `;
         } else if (item.branch === 'BOX') {
@@ -376,8 +403,9 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
         } else {
             leafSummaryHtml = `
-                <span class="px-2.5 py-1 rounded-lg bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-medium">
-                    ${supported ? 'Kanopi Meyakinkan' : 'Kanopi Perlu Dicek'}
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-medium">
+                    <span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                    Tidak Dikenali Model
                 </span>
             `;
         }

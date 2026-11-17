@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>SomaT - Sistem Diagnosa Daun Tomat AI</title>
+  <title>SomaT - Diagnosis Awal Daun Tomat AI</title>
   <link href="https://fonts.googleapis.com" rel="preconnect">
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
@@ -138,7 +138,7 @@
         </div>
         <div class="flex flex-col">
           <span class="font-headline-sm text-headline-sm text-on-surface leading-none tracking-tight">SomaT</span>
-          <span class="font-label-sm text-label-sm text-on-surface-variant leading-none mt-1">Sistem Diagnosa Daun Tomat AI</span>
+          <span class="font-label-sm text-label-sm text-on-surface-variant leading-none mt-1">Sistem Diagnosis Awal Daun Tomat AI</span>
         </div>
       </a>
 
@@ -148,7 +148,7 @@
           Pemeriksaan Tanaman
         </a>
         <a href="history.html" class="px-space-md py-space-xs rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all">
-          Riwayat Diagnosa
+          Riwayat Diagnosis Awal
         </a>
       </nav>
 
@@ -177,10 +177,10 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md mb-space-md bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
           <div class="flex flex-col">
             <div class="flex items-center gap-space-sm flex-wrap">
-              <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Pemeriksaan Penyakit Daun Tomat</h1>
+              <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Pemeriksaan & Diagnosis Awal Daun Tomat</h1>
             </div>
             <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-              Analisis citra multi-daun terpadu berbasis deteksi objek YOLOv8 & inferensi jaringan saraf presisi ResNet9.
+              Skrining dan diagnosis awal terpadu berbasis deteksi lesi YOLOv8 & klasifikasi presisi ResNet9.
             </p>
           </div>
           <div class="flex items-center gap-space-sm flex-wrap">
@@ -279,10 +279,10 @@
             <div class="md:col-span-4 bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between gap-space-xs mb-space-sm">
-                  <span class="font-label-sm text-label-sm uppercase text-on-surface-variant tracking-wider">Hasil Diagnosa Utama</span>
+                  <span class="font-label-sm text-label-sm uppercase text-on-surface-variant tracking-wider">Hasil Diagnosis Awal</span>
                   <span id="mainDiagnosisBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
                     <span class="material-symbols-outlined text-[14px]">check_circle</span>
-                    <span id="mainDiagnosisBadgeText">Indikasi Utama Terdeteksi</span>
+                    <span id="mainDiagnosisBadgeText">Diagnosis Awal Terverifikasi</span>
                   </span>
                 </div>
                 <div id="mainDiagnosisTitle" class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Leaf Mold</div>
@@ -304,7 +304,7 @@
                 <div>
                   <div class="flex items-center gap-1.5 text-primary mb-1">
                     <span class="material-symbols-outlined text-[18px]">biotech</span>
-                    <span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">Arti Diagnosa</span>
+                    <span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">Arti Diagnosis Awal</span>
                   </div>
                   <p id="whatMeansText" class="font-body-sm text-body-sm text-on-surface mt-1 leading-relaxed">
                     Pola bercak klorosis dan miselium teridentifikasi pada area daun, disarankan periksa langsung pada permukaan bawah helai.
@@ -371,6 +371,12 @@
                 </div>
               </div>
             </div>
+          </div>
+
+                    <!-- Agronomic Screening Disclaimer Banner -->
+          <div class="flex items-start gap-2.5 p-space-sm bg-surface-container-low rounded-xl text-on-surface-variant font-body-sm text-body-sm border border-outline-variant/30 mb-space-md">
+            <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">verified_user</span>
+            <span><strong>Catatan Penting:</strong> Seluruh hasil analisis sistem AI ini merupakan <strong>diagnosis awal (skrining awal)</strong> berbasis pemrosesan citra visual untuk membantu pemantauan kebun secara cepat. Hasil ini bukan pengganti uji laboratorium atau diagnosa definitif petugas proteksi tanaman.</span>
           </div>
 
           <!-- Main Side-by-Side Interactive Workspace -->
