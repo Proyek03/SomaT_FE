@@ -380,6 +380,28 @@ a {
   box-shadow: var(--md-sys-elevation-3);
 }
 .m3-dialog::backdrop { background-color: var(--md-sys-color-scrim); }
+.m3-dialog--media {
+  width: min(94vw, 960px);
+  max-height: 92dvh;
+  padding: 18px 20px 20px;
+}
+.m3-dialog__img-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--md-sys-shape-corner-lg);
+  overflow: hidden;
+  background-color: var(--md-sys-color-surface-container-lowest);
+}
+.m3-dialog__img {
+  display: block;
+  max-width: 100%;
+  max-height: 76dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.xai-img-frame img { cursor: zoom-in; }
 .m3-dialog__header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .m3-dialog__body { display: flex; flex-direction: column; gap: 12px; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-body-md); line-height: 1.6; overflow-y: auto; }
 .m3-dialog__footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }

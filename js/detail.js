@@ -35,14 +35,55 @@ document.addEventListener('DOMContentLoaded', async () => {
         );
     }
 
-    // Zoom overview button
+    // In-page M3 Image Lightbox Dialog (replaces window.open redirect)
     const zoomOverviewBtn = document.getElementById('zoom-overview-btn');
     const overviewImage = document.getElementById('overviewImage');
-    if (zoomOverviewBtn && overviewImage) {
-        zoomOverviewBtn.addEventListener('click', () => {
-            if (overviewImage.src) window.open(overviewImage.src, '_blank', 'noopener');
+    const previewModal = document.getElementById('image-preview-modal');
+    const previewModalImg = document.getElementById('imagePreviewImg');
+    const previewModalTitle = document.getElementById('imagePreviewTitle');
+    const closePreviewBtn = document.getElementById('close-preview-btn');
+    let lastPreviewTrigger = null;
+
+    const openImagePreview = (src, title, trigger) => {
+        if (!src || !previewModal || !previewModalImg) return;
+        lastPreviewTrigger = trigger || document.activeElement;
+        previewModalImg.src = src;
+        previewModalImg.alt = title || 'Pratinjau gambar daun tomat';
+        if (previewModalTitle) previewModalTitle.textContent = title || 'Pratinjau Gambar Daun';
+        if (!previewModal.open && typeof previewModal.showModal === 'function') {
+            previewModal.showModal();
+        }
+    };
+
+    if (previewModal) {
+        if (closePreviewBtn) closePreviewBtn.addEventListener('click', () => previewModal.close());
+        previewModal.addEventListener('click', (e) => {
+            if (e.target === previewModal) previewModal.close();
+        });
+        previewModal.addEventListener('close', () => {
+            if (lastPreviewTrigger && typeof lastPreviewTrigger.focus === 'function') {
+                lastPreviewTrigger.focus();
+            }
         });
     }
+
+    if (zoomOverviewBtn && overviewImage) {
+        zoomOverviewBtn.addEventListener('click', () => {
+            openImagePreview(overviewImage.src, 'Peta Deteksi Daun (Ukuran Penuh)', zoomOverviewBtn);
+        });
+    }
+
+    [
+        ['tab2-crop-img', 'Potongan Asli Helai Daun'],
+        ['tab2-iace-img', 'Hasil Perbaikan Kontras IACE'],
+        ['tab3-input-img', 'Input Model (IACE)'],
+        ['tab3-gradcam-img', 'Peta Atensi Grad-CAM']
+    ].forEach(([id, label]) => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('click', () => openImagePreview(el.src, label, el));
+        }
+    });
 
     // Status & Header Elements
     const statusBadgeText = document.getElementById('status-badge-text');
