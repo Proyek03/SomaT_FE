@@ -1,0 +1,11 @@
+# Agent & skills local directories
+.agents/
+.taste-skill/
+skills/
+
+# Local test directories
+tests/
+test/
+
+# Local browser debug logs
+debug.log
