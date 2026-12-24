@@ -1,16 +1,15 @@
 /**
- * SomaT - Modern History Controller
+ * SomaT - History Controller (Material Design 3)
  * Handles historical tomato leaf inspection data, filtering, search, pagination, and deletion.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
     Auth.requireAuth();
 
-    // User greeting & Logout
     const userNameSpan = document.getElementById('userName');
     const user = Auth.getUser();
     if (userNameSpan && user) {
-        userNameSpan.innerText = user.name || 'Petani Hebat';
+        userNameSpan.textContent = user.name || 'Petani Hebat';
     }
 
     const logoutBtn = document.getElementById('logoutBtn');
@@ -32,6 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const loadingState = document.getElementById('loadingState');
     const emptyState = document.getElementById('emptyState');
+    const errorState = document.getElementById('errorState');
     const historyTable = document.getElementById('historyTable');
     const historyTableBody = document.getElementById('historyTableBody');
 
@@ -42,82 +42,55 @@ document.addEventListener('DOMContentLoaded', () => {
     const nextPageBtn = document.getElementById('nextPageBtn');
     const paginationNumbers = document.getElementById('paginationNumbers');
 
-    // State Variables
     let allHistoryItems = [];
     let currentFilter = 'all';
     let currentPage = 1;
     const itemsPerPage = 9;
 
-    // Friendly mappings matching user's official scientific & farmer nomenclature
+    function showErrorBanner(msg) {
+        if (!errorState) return;
+        errorState.className = 'm3-banner m3-banner--error';
+        errorState.replaceChildren();
+        if (window.SomatIcons) errorState.appendChild(window.SomatIcons.create('alert', 'm3-icon--sm'));
+        const span = document.createElement('span');
+        span.textContent = msg;
+        errorState.appendChild(span);
+    }
+
+    function hideErrorBanner() {
+        if (errorState) errorState.className = 'm3-banner m3-banner--error hidden';
+    }
+
     function friendlyDiseaseInfo(name, item) {
         const s = String(name || '').toLowerCase();
-        // 1. Non plant
         if (item && item.overall_status === 'REJECTED_NON_PLANT') {
-            return {
-                title: "Tidak Dikenali Model",
-                subtitle: "Bukan Daun Tanaman Tomat"
-            };
+            return { title: 'Tidak Dikenali Model', subtitle: 'Bukan Daun Tanaman Tomat' };
         }
-        // 2. Kanopi rimbun sehat tanpa box (NO_BOX)
         if (item && item.branch === 'NO_BOX') {
-            return {
-                title: "Healthy",
-                subtitle: "Diagnosis Awal: Sehat (Bebas Gejala)"
-            };
+            return { title: 'Healthy', subtitle: 'Diagnosis Awal: Sehat (Bebas Gejala)' };
         }
-        // 3. Daun dengan kotak YOLO tapi lesi belum terverifikasi sah (acceptedCount === 0)
         if (item && item.branch === 'BOX' && (item.accepted_count || 0) === 0) {
-            return {
-                title: "Perlu Pemeriksaan Lapangan",
-                subtitle: "Diagnosis Awal: Gejala Belum Terkonfirmasi"
-            };
+            return { title: 'Perlu Pemeriksaan Lapangan', subtitle: 'Diagnosis Awal: Gejala Belum Terkonfirmasi' };
         }
-        // 4. Low quality foto
         if (item && item.overall_status === 'LOW_QUALITY') {
-            return {
-                title: "Tidak Dikenali Model",
-                subtitle: "Foto buram atau di luar distribusi data"
-            };
+            return { title: 'Tidak Dikenali Model', subtitle: 'Foto buram atau di luar distribusi data' };
         }
-        // 1. Early Blight (Bercak Kering)
         if (s.includes('early') || s.includes('alternaria') || s.includes('bercak kering')) {
-            return {
-                title: "Early Blight",
-                subtitle: "Diagnosis Awal: Bercak kering (A. solani)"
-            };
+            return { title: 'Early Blight', subtitle: 'Bercak kering (A. solani)' };
         }
-        // 2. Late Blight (Busuk Daun)
         if (s.includes('late') || s.includes('phytophthora') || s.includes('busuk daun') || s.includes('hawar')) {
-            return {
-                title: "Late Blight",
-                subtitle: "Diagnosis Awal: Busuk daun (P. infestans)"
-            };
+            return { title: 'Late Blight', subtitle: 'Busuk daun (P. infestans)' };
         }
-        // 3. Leaf Mold (Kapang Daun)
         if (s.includes('mold') || s.includes('passalora') || s.includes('kapang daun') || s.includes('beludru')) {
-            return {
-                title: "Leaf Mold",
-                subtitle: "Diagnosis Awal: Kapang daun (P. fulva)"
-            };
+            return { title: 'Leaf Mold', subtitle: 'Kapang daun (P. fulva)' };
         }
-        // 4. Bacterial Spot (Bercak Bakteri)
         if (s.includes('bacterial') || s.includes('xanthomonas') || s.includes('bercak bakteri') || s.includes('kudis')) {
-            return {
-                title: "Bacterial Spot",
-                subtitle: "Diagnosis Awal: Bercak bakteri (Xanthomonas)"
-            };
+            return { title: 'Bacterial Spot', subtitle: 'Bercak bakteri (Xanthomonas)' };
         }
-        // 5. Healthy (Sehat)
         if (s.includes('healthy') || s.includes('sehat')) {
-            return {
-                title: "Healthy",
-                subtitle: "Diagnosis Awal: Sehat (Bebas Gejala)"
-            };
+            return { title: 'Healthy', subtitle: 'Sehat (Bebas Gejala)' };
         }
-        return {
-            title: name,
-            subtitle: "Pemeriksaan Tanaman"
-        };
+        return { title: name || 'Pemeriksaan Daun', subtitle: 'Diagnosis Awal Tanaman' };
     }
 
     function isSupported(item) {
@@ -127,12 +100,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return item.overall_status === 'SUPPORTED_AGREEMENT' || item.overall_status === 'KNOWN';
     }
 
-    function isReview(item) {
-        if (item.overall_status === 'REJECTED_NON_PLANT') return false;
-        if (item.branch === 'NO_BOX') return false;
-        return (item.accepted_count || 0) === 0 && (item.review_count || 0) > 0;
-    }
-
     // =================================================================
     // LOAD HISTORY DATA
     // =================================================================
@@ -140,15 +107,16 @@ document.addEventListener('DOMContentLoaded', () => {
     loadHistory();
 
     async function loadHistory() {
+        hideErrorBanner();
         if (loadingState) loadingState.classList.remove('hidden');
         if (emptyState) emptyState.classList.add('hidden');
         if (historyTable) historyTable.classList.add('hidden');
         if (paginationFooter) paginationFooter.classList.add('hidden');
-        if (historyTableBody) historyTableBody.innerHTML = '';
+        if (historyTableBody) historyTableBody.replaceChildren();
 
         try {
             const token = Auth.getToken();
-            if (!token) throw new Error('Sesi Anda telah berakhir. Silakan login kembali.');
+            if (!token) throw new Error('Sesi Anda telah berakhir. Silakan masuk kembali.');
 
             const res = await fetch(`${CONFIG.API_BASE_URL}/history`, {
                 headers: { 'Authorization': `Bearer ${token}` }
@@ -156,22 +124,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const text = await res.text();
             let data = {};
-            try { data = JSON.parse(text); } catch (_) { throw new Error('Respon server bukan format JSON valid'); }
+            try { data = JSON.parse(text); } catch (_) { throw new Error('Respon server bukan format JSON valid.'); }
 
-            if (!res.ok) {
-                throw new Error(data.message || 'Gagal memuat catatan riwayat.');
-            }
+            if (!res.ok) throw new Error(data.message || 'Gagal memuat catatan riwayat.');
 
             allHistoryItems = data.data || [];
             updateSummaryCounters();
             renderFilteredTable();
         } catch (err) {
             console.error('Error load history:', err);
-            if (emptyState) {
-                emptyState.classList.remove('hidden');
-                emptyState.querySelector('span.font-headline-sm').innerText = 'Gagal Memuat Riwayat';
-                emptyState.querySelector('p').innerText = err.message || 'Tidak dapat terhubung ke server backend.';
-            }
+            showErrorBanner(err.message || 'Tidak dapat terhubung ke server backend.');
         } finally {
             if (loadingState) loadingState.classList.add('hidden');
         }
@@ -186,19 +148,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateSummaryCounters() {
         const total = allHistoryItems.length;
-        if (totalCheckedCount) totalCheckedCount.innerText = `${total}`;
+        if (totalCheckedCount) totalCheckedCount.textContent = `${total}`;
         if (totalCheckedSubtitle) {
-            totalCheckedSubtitle.innerText = total > 0 
-                ? 'Semua data pemeriksaan tersimpan rapi' 
-                : 'Belum ada data pemeriksaan';
+            totalCheckedSubtitle.textContent = total > 0
+                ? 'Seluruh catatan pemeriksaan kebun tomat tersimpan rapi'
+                : 'Belum ada data pemeriksaan tersimpan';
         }
 
         const supportedCount = allHistoryItems.filter(isSupported).length;
         const reviewCount = allHistoryItems.length - supportedCount;
 
-        if (filterAllBtn) filterAllBtn.innerText = `Semua Catatan (${total})`;
-        if (filterSupportedBtn) filterSupportedBtn.innerText = `Meyakinkan (${supportedCount})`;
-        if (filterReviewBtn) filterReviewBtn.innerText = `Perlu Dicek (${reviewCount})`;
+        if (filterAllBtn) filterAllBtn.textContent = `Semua Catatan (${total})`;
+        if (filterSupportedBtn) filterSupportedBtn.textContent = `Meyakinkan (${supportedCount})`;
+        if (filterReviewBtn) filterReviewBtn.textContent = `Perlu Dicek (${reviewCount})`;
     }
 
     // =================================================================
@@ -208,28 +170,27 @@ document.addEventListener('DOMContentLoaded', () => {
     function getFilteredItems() {
         const query = (historySearchInput ? historySearchInput.value : '').toLowerCase().trim();
 
-        return allHistoryItems.filter(item => {
-            // 1. Status Filter
+        return allHistoryItems.filter((item) => {
             if (currentFilter === 'supported' && !isSupported(item)) return false;
             if (currentFilter === 'review' && isSupported(item)) return false;
 
-            // 2. Query Search Filter
             if (query) {
                 const info = friendlyDiseaseInfo(item.final_diagnosis, item);
-                const titleMatch = info.title.toLowerCase().includes(query);
-                const subtitleMatch = info.subtitle.toLowerCase().includes(query);
-                const diagMatch = (item.final_diagnosis || '').toLowerCase().includes(query);
-                const statusMatch = (item.overall_status || '').toLowerCase().includes(query);
-
                 const dateStr = new Date(item.created_at).toLocaleString('id-ID', {
                     dateStyle: 'medium',
                     timeStyle: 'short'
                 }).toLowerCase();
-                const dateMatch = dateStr.includes(query);
 
-                if (!titleMatch && !subtitleMatch && !diagMatch && !statusMatch && !dateMatch) {
-                    return false;
-                }
+                const hay = [
+                    `#${item.id}`,
+                    info.title,
+                    info.subtitle,
+                    item.final_diagnosis || '',
+                    item.overall_status || '',
+                    dateStr
+                ].join(' ').toLowerCase();
+
+                if (!hay.includes(query)) return false;
             }
             return true;
         });
@@ -239,13 +200,11 @@ document.addEventListener('DOMContentLoaded', () => {
         currentFilter = type;
         currentPage = 1;
 
-        [filterAllBtn, filterSupportedBtn, filterReviewBtn].forEach(b => {
+        [filterAllBtn, filterSupportedBtn, filterReviewBtn].forEach((b) => {
             if (!b) return;
-            if (b === activeBtn) {
-                b.className = 'filter-chip px-space-md py-2 rounded-lg font-label-md text-label-md bg-primary text-on-primary shadow-sm transition';
-            } else {
-                b.className = 'filter-chip px-space-md py-2 rounded-lg font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:text-on-surface transition';
-            }
+            const active = b === activeBtn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', String(active));
         });
 
         renderFilteredTable();
@@ -254,7 +213,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (filterAllBtn) filterAllBtn.addEventListener('click', () => setFilterActive(filterAllBtn, 'all'));
     if (filterSupportedBtn) filterSupportedBtn.addEventListener('click', () => setFilterActive(filterSupportedBtn, 'supported'));
     if (filterReviewBtn) filterReviewBtn.addEventListener('click', () => setFilterActive(filterReviewBtn, 'review'));
-
     if (historySearchInput) {
         historySearchInput.addEventListener('input', () => {
             currentPage = 1;
@@ -277,7 +235,16 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 if (emptyState) emptyState.classList.add('hidden');
                 if (historyTable) historyTable.classList.remove('hidden');
-                historyTableBody.innerHTML = `<tr><td colspan="6" class="py-space-xl text-center text-on-surface-variant font-label-md">Tidak ditemukan catatan yang cocok dengan filter atau kata kunci.</td></tr>`;
+                historyTableBody.replaceChildren();
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = 6;
+                td.className = 'text-muted';
+                td.style.textAlign = 'center';
+                td.style.padding = '28px 12px';
+                td.textContent = 'Tidak ditemukan catatan yang cocok dengan filter atau kata kunci.';
+                tr.appendChild(td);
+                historyTableBody.appendChild(tr);
             }
             if (paginationFooter) paginationFooter.classList.add('hidden');
             return;
@@ -286,7 +253,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (emptyState) emptyState.classList.add('hidden');
         if (historyTable) historyTable.classList.remove('hidden');
 
-        // Pagination calculation
         const totalPages = Math.ceil(total / itemsPerPage);
         if (currentPage > totalPages) currentPage = totalPages;
         if (currentPage < 1) currentPage = 1;
@@ -295,18 +261,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const endIdx = Math.min(startIdx + itemsPerPage, total);
         const pageItems = filtered.slice(startIdx, endIdx);
 
-        // Render Rows
-        historyTableBody.innerHTML = '';
-        pageItems.forEach(item => {
-            const tr = createHistoryRow(item);
-            historyTableBody.appendChild(tr);
+        historyTableBody.replaceChildren();
+        pageItems.forEach((item) => {
+            historyTableBody.appendChild(createHistoryRow(item));
         });
 
-        // Update Pagination Footer
         if (paginationFooter) {
             paginationFooter.classList.remove('hidden');
-            if (pageShowingText) pageShowingText.innerText = `${startIdx + 1} - ${endIdx}`;
-            if (pageTotalText) pageTotalText.innerText = `${total}`;
+            if (pageShowingText) pageShowingText.textContent = `${startIdx + 1} - ${endIdx}`;
+            if (pageTotalText) pageTotalText.textContent = `${total}`;
 
             if (prevPageBtn) {
                 prevPageBtn.disabled = currentPage === 1;
@@ -317,7 +280,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 };
             }
-
             if (nextPageBtn) {
                 nextPageBtn.disabled = currentPage === totalPages;
                 nextPageBtn.onclick = () => {
@@ -335,140 +297,124 @@ document.addEventListener('DOMContentLoaded', () => {
     function createHistoryRow(item) {
         const tr = document.createElement('tr');
         tr.id = `row-history-${item.id}`;
-        tr.className = 'history-row hover:bg-surface-container-low/50 transition duration-150 border-b border-surface-container-high/40';
 
         const info = friendlyDiseaseInfo(item.final_diagnosis, item);
         const supported = isSupported(item);
-        const isLowQuality = item.overall_status === 'LOW_QUALITY' || item.overall_status === 'UNKNOWN' || item.overall_status === 'REJECTED_NON_PLANT';
+        const rawPath = item.image_path || '';
+        const imageUrl = rawPath.startsWith('http') || rawPath.startsWith('data:')
+            ? rawPath
+            : (rawPath ? `${CONFIG.BACKEND_URL}${rawPath}` : '');
 
-        // Image URL
-        const imageUrl = item.image_path.startsWith('http') 
-            ? item.image_path 
-            : `${CONFIG.BACKEND_URL}${item.image_path}`;
-
-        // Date formatting
         const dt = new Date(item.created_at);
         const dateStr = dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-        const timeStr = dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+        const timeStr = dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
 
-        // Status badge matching index & detail legends
-        let statusBadgeHtml = '';
+        // 1. Thumbnail
+        const tdThumb = document.createElement('td');
+        const img = document.createElement('img');
+        img.className = 'history-thumb';
+        img.alt = info.title;
+        if (imageUrl) img.src = imageUrl;
+        tdThumb.appendChild(img);
+
+        // 2. Diagnosis + ID (Repeated identifier between list & detail)
+        const tdDiag = document.createElement('td');
+        const titleEl = document.createElement('div');
+        titleEl.className = 't-title-sm';
+        titleEl.textContent = `#${item.id} · ${info.title}`;
+        const subEl = document.createElement('div');
+        subEl.className = 't-body-sm text-muted';
+        subEl.textContent = info.subtitle;
+        tdDiag.append(titleEl, subEl);
+
+        // 3. Status Pill
+        const tdStatus = document.createElement('td');
+        const pill = document.createElement('span');
+        const dot = document.createElement('span');
         if (item.overall_status === 'REJECTED_NON_PLANT') {
-            statusBadgeHtml = `
-                <span class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">
-                    <span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
-                    Tidak Dikenali
-                </span>
-            `;
+            pill.className = 'status-pill status-pill--low';
+            dot.className = 'status-dot status-dot--low';
+            pill.append(dot, document.createTextNode('Tidak Dikenali'));
         } else if (supported) {
-            statusBadgeHtml = `
-                <span class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">
-                    <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                    Meyakinkan
-                </span>
-            `;
+            pill.className = 'status-pill status-pill--verified';
+            dot.className = 'status-dot status-dot--verified';
+            pill.append(dot, document.createTextNode('Meyakinkan'));
         } else {
-            statusBadgeHtml = `
-                <span class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold">
-                    <span class="w-1.5 h-1.5 rounded-full bg-tertiary-container"></span>
-                    Perlu Dicek
-                </span>
-            `;
+            pill.className = 'status-pill status-pill--review';
+            dot.className = 'status-dot status-dot--review';
+            pill.append(dot, document.createTextNode('Perlu Dicek'));
         }
+        tdStatus.appendChild(pill);
 
-        // Leaf condition summary (Kolom: Kondisi Daun)
+        // 4. Leaf summary
+        const tdLeaf = document.createElement('td');
         const accepted = item.accepted_count || 0;
         const review = item.review_count || 0;
-        let leafSummaryHtml = '';
         if (item.overall_status === 'REJECTED_NON_PLANT') {
-            leafSummaryHtml = `
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-medium">
-                    <span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
-                    Non-Tanaman
-                </span>
-            `;
+            tdLeaf.className = 't-body-sm text-muted';
+            tdLeaf.textContent = 'Non-Tanaman';
         } else if (item.branch === 'NO_BOX') {
-            leafSummaryHtml = `
-                <span class="px-2.5 py-1 rounded-lg bg-secondary-fixed/50 text-on-secondary-fixed-variant font-label-sm text-label-sm font-medium">
-                    Bebas Gejala Penyakit
-                </span>
-            `;
+            tdLeaf.className = 't-body-sm text-primary';
+            tdLeaf.textContent = 'Kanopi bebas gejala';
         } else if (item.branch === 'BOX') {
-            leafSummaryHtml = `
-                <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded-lg bg-secondary-fixed/50 text-on-secondary-fixed-variant font-label-sm text-label-sm font-medium">${accepted} Meyakinkan</span>
-                    <span class="text-outline text-xs">•</span>
-                    <span class="px-2 py-0.5 rounded-lg bg-tertiary-fixed/50 text-on-tertiary-fixed-variant font-label-sm text-label-sm font-medium">${review} Perlu Dicek</span>
-                </div>
-            `;
+            tdLeaf.className = 't-body-sm tabular';
+            tdLeaf.textContent = `${accepted} meyakinkan · ${review} dicek`;
         } else {
-            leafSummaryHtml = `
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-medium">
-                    <span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
-                    Tidak Dikenali Model
-                </span>
-            `;
+            tdLeaf.className = 't-body-sm text-muted';
+            tdLeaf.textContent = 'Tidak dikenali';
         }
 
-        tr.innerHTML = `
-            <td class="py-space-md px-space-lg align-middle">
-                <div class="w-14 h-14 rounded-xl overflow-hidden shadow-sm bg-surface-container flex-shrink-0">
-                    <img class="w-full h-full object-cover" src="${imageUrl}" alt="${info.title}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'56\' height=\'56\' fill=\'%23ccc\'><rect width=\'56\' height=\'56\'/></svg>'">
-                </div>
-            </td>
-            <td class="py-space-md px-space-lg align-middle">
-                <div class="flex flex-col">
-                    <span class="font-headline-sm text-headline-sm text-on-surface font-semibold">${info.title}</span>
-                    <span class="font-body-sm text-body-sm text-outline mt-0.5">${info.subtitle}</span>
-                </div>
-            </td>
-            <td class="py-space-md px-space-lg align-middle">
-                ${statusBadgeHtml}
-            </td>
-            <td class="py-space-md px-space-lg align-middle">
-                ${leafSummaryHtml}
-            </td>
-            <td class="py-space-md px-space-lg align-middle whitespace-nowrap">
-                <div class="flex flex-col">
-                    <span class="font-label-lg text-label-lg text-on-surface">${dateStr}</span>
-                    <span class="font-body-sm text-body-sm text-outline">${timeStr}</span>
-                </div>
-            </td>
-            <td class="py-space-md px-space-lg align-middle text-right whitespace-nowrap">
-                <div class="inline-flex items-center gap-1.5">
-                    <a href="detail.html?id=${item.id}" class="px-space-md py-1.5 rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md hover:bg-primary transition shadow-sm flex items-center gap-1 text-decoration-none">
-                        <span>Lihat Hasil</span>
-                        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
-                    </a>
-                    <button type="button" class="p-1.5 rounded-xl text-outline hover:text-tertiary hover:bg-surface-container transition del-btn" data-id="${item.id}" title="Hapus catatan">
-                        <span class="material-symbols-outlined text-[18px]">delete</span>
-                    </button>
-                </div>
-            </td>
-        `;
+        // 5. Date
+        const tdDate = document.createElement('td');
+        tdDate.style.whiteSpace = 'nowrap';
+        const d1 = document.createElement('div');
+        d1.className = 't-label-md tabular';
+        d1.textContent = dateStr;
+        const d2 = document.createElement('div');
+        d2.className = 't-body-sm text-muted tabular';
+        d2.textContent = timeStr;
+        tdDate.append(d1, d2);
 
-        const delBtn = tr.querySelector('.del-btn');
-        if (delBtn) {
-            delBtn.addEventListener('click', () => deleteHistoryRecord(item.id, tr));
-        }
+        // 6. Actions
+        const tdAct = document.createElement('td');
+        tdAct.style.textAlign = 'right';
+        tdAct.style.whiteSpace = 'nowrap';
+        const actWrap = document.createElement('div');
+        actWrap.style.display = 'inline-flex';
+        actWrap.style.alignItems = 'center';
+        actWrap.style.gap = '6px';
 
+        const viewLink = document.createElement('a');
+        viewLink.href = `detail.html?id=${encodeURIComponent(item.id)}`;
+        viewLink.className = 'm3-btn m3-btn--tonal m3-btn--sm';
+        viewLink.textContent = 'Lihat Hasil';
+        if (window.SomatIcons) viewLink.appendChild(window.SomatIcons.create('chevronRight', 'm3-icon--sm'));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'm3-icon-btn m3-icon-btn--danger';
+        delBtn.title = `Hapus catatan #${item.id}`;
+        delBtn.setAttribute('aria-label', `Hapus catatan #${item.id}`);
+        if (window.SomatIcons) delBtn.appendChild(window.SomatIcons.create('trash', 'm3-icon--sm'));
+        delBtn.addEventListener('click', () => deleteHistoryRecord(item.id, tr, delBtn));
+
+        actWrap.append(viewLink, delBtn);
+        tdAct.appendChild(actWrap);
+
+        tr.append(tdThumb, tdDiag, tdStatus, tdLeaf, tdDate, tdAct);
         return tr;
     }
 
     function renderPaginationNumbers(totalPages) {
         if (!paginationNumbers) return;
-        paginationNumbers.innerHTML = '';
+        paginationNumbers.replaceChildren();
 
         for (let p = 1; p <= totalPages; p++) {
             if (p === 1 || p === totalPages || (p >= currentPage - 1 && p <= currentPage + 1)) {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.innerText = `${p}`;
-                if (p === currentPage) {
-                    btn.className = 'w-8 h-8 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center shadow-sm';
-                } else {
-                    btn.className = 'w-8 h-8 rounded-xl bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-high font-label-md text-label-md flex items-center justify-center transition';
-                }
+                btn.textContent = `${p}`;
+                btn.className = `page-num-btn${p === currentPage ? ' is-active' : ''}`;
                 btn.onclick = () => {
                     currentPage = p;
                     renderFilteredTable();
@@ -476,8 +422,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 paginationNumbers.appendChild(btn);
             } else if (p === currentPage - 2 || p === currentPage + 2) {
                 const dots = document.createElement('span');
-                dots.className = 'w-6 text-center text-outline font-label-md';
-                dots.innerText = '...';
+                dots.className = 't-label-md text-muted';
+                dots.style.padding = '0 4px';
+                dots.textContent = '…';
                 paginationNumbers.appendChild(dots);
             }
         }
@@ -487,8 +434,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // DELETE RECORD
     // =================================================================
 
-    async function deleteHistoryRecord(id, rowElement) {
-        if (!confirm('Apakah Anda yakin ingin menghapus data riwayat diagnosa ini?')) return;
+    async function deleteHistoryRecord(id, rowElement, delBtn) {
+        if (!confirm(`Hapus catatan pemeriksaan #${id}?`)) return;
+        if (delBtn) delBtn.disabled = true;
 
         try {
             const token = Auth.getToken();
@@ -499,22 +447,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const text = await res.text();
             let data = {};
-            try { data = JSON.parse(text); } catch (_) { throw new Error('Respon server bukan JSON valid'); }
-            if (!res.ok) throw new Error(data.message || 'Gagal menghapus riwayat');
+            try { data = JSON.parse(text); } catch (_) { throw new Error('Respon server bukan JSON valid.'); }
+            if (!res.ok) throw new Error(data.message || 'Gagal menghapus riwayat.');
 
-            // Animate row removal
+            // Clear stale sessionStorage if it holds the deleted record
+            try {
+                const cached = JSON.parse(sessionStorage.getItem('somat_active_result') || 'null');
+                if (cached && (cached.id === id || cached.history_id === id)) {
+                    sessionStorage.removeItem('somat_active_result');
+                }
+            } catch (_) {}
+
             rowElement.style.opacity = '0';
-            rowElement.style.transform = 'translateX(20px)';
-            rowElement.style.transition = 'all 0.3s ease';
+            rowElement.style.transition = 'opacity 180ms ease';
 
             setTimeout(() => {
-                allHistoryItems = allHistoryItems.filter(item => item.id !== id);
+                allHistoryItems = allHistoryItems.filter((item) => item.id !== id);
                 updateSummaryCounters();
                 renderFilteredTable();
-            }, 300);
-
+            }, 180);
         } catch (err) {
-            alert('Gagal menghapus catatan: ' + err.message);
+            if (delBtn) delBtn.disabled = false;
+            showErrorBanner(`Gagal menghapus catatan #${id}: ${err.message}`);
         }
     }
 });

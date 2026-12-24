@@ -1,301 +1,183 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-mode="light">
 <head>
   <meta charset="utf-8">
-  <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>Riwayat Pemeriksaan - SomaT Daun Tomat AI</title>
-  <link href="https://fonts.googleapis.com" rel="preconnect">
-  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-  <style>
-    @layer base {
-      html, body { margin: 0; padding: 0; }
-      body { overscroll-behavior: none; }
-      main > :first-child { margin-top: 0 !important; }
-      main > :last-child { margin-bottom: 0 !important; }
-    }
-    ::-webkit-scrollbar { display: none; }
-  </style>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script id="tailwind-config">
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          "colors": {
-            "on-secondary-fixed-variant": "#00513a",
-            "on-secondary-fixed": "#002115",
-            "background": "#faf8ff",
-            "surface-container-lowest": "#ffffff",
-            "on-surface-variant": "#3d4a42",
-            "outline-variant": "#bccac0",
-            "primary-fixed": "#85f8c4",
-            "outline": "#6d7a72",
-            "primary-container": "#00855d",
-            "on-tertiary-fixed": "#410004",
-            "surface-variant": "#dae2fd",
-            "surface-container-highest": "#dae2fd",
-            "surface-container": "#eaedff",
-            "tertiary": "#b61722",
-            "on-surface": "#131b2e",
-            "on-background": "#131b2e",
-            "on-secondary": "#ffffff",
-            "on-error-container": "#93000a",
-            "tertiary-fixed": "#ffdad7",
-            "surface-dim": "#d2d9f4",
-            "secondary-fixed-dim": "#7bd8b1",
-            "inverse-primary": "#68dba9",
-            "on-secondary-container": "#007353",
-            "inverse-surface": "#283044",
-            "secondary-container": "#97f5cc",
-            "surface": "#faf8ff",
-            "tertiary-container": "#da3437",
-            "primary-fixed-dim": "#68dba9",
-            "secondary": "#006c4e",
-            "surface-bright": "#faf8ff",
-            "surface-container-high": "#e2e7ff",
-            "primary": "#006948",
-            "on-primary-fixed-variant": "#005137",
-            "surface-container-low": "#f2f3ff",
-            "on-primary-container": "#f5fff7",
-            "inverse-on-surface": "#eef0ff",
-            "on-tertiary-fixed-variant": "#930013",
-            "on-primary": "#ffffff",
-            "surface-tint": "#006c4a",
-            "on-primary-fixed": "#002114",
-            "secondary-fixed": "#97f5cc",
-            "on-error": "#ffffff",
-            "on-tertiary-container": "#fffbff",
-            "on-tertiary": "#ffffff",
-            "error-container": "#ffdad6",
-            "error": "#ba1a1a",
-            "tertiary-fixed-dim": "#ffb3ad"
-          },
-          "borderRadius": {
-            "DEFAULT": "0.125rem",
-            "lg": "0.25rem",
-            "xl": "0.5rem",
-            "full": "0.75rem"
-          },
-          "spacing": {
-            "margin-desktop": "2rem",
-            "gutter": "1rem",
-            "space-lg": "1.25rem",
-            "space-xs": "0.25rem",
-            "margin": "1rem",
-            "space-xl": "2rem",
-            "space-md": "0.75rem",
-            "gutter-desktop": "1.5rem",
-            "margin-tablet": "1.5rem",
-            "space-sm": "0.5rem"
-          },
-          "fontFamily": {
-            "headline-lg-mobile": ["Plus Jakarta Sans"],
-            "body-lg": ["Inter"],
-            "headline-md": ["Plus Jakarta Sans"],
-            "headline-xl-mobile": ["Plus Jakarta Sans"],
-            "label-md": ["Inter"],
-            "headline-lg": ["Plus Jakarta Sans"],
-            "body-md": ["Inter"],
-            "headline-xl": ["Plus Jakarta Sans"],
-            "label-lg": ["Inter"],
-            "body-sm": ["Inter"],
-            "label-sm": ["Inter"],
-            "headline-sm": ["Plus Jakarta Sans"]
-          },
-          "fontSize": {
-            "headline-lg-mobile": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
-            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
-            "headline-xl-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
-            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
-            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
-            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
-            "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
-            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
-            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
-            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }]
-          }
-        }
-      }
-    };
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat Pemeriksaan · SomaT</title>
+  <link rel="stylesheet" href="css/m3-tokens.css">
+  <link rel="stylesheet" href="css/m3-components.css">
+  <script src="js/m3-theme.js"></script>
 </head>
-<body class="bg-background font-body-md text-on-surface antialiased min-h-screen">
-
-  <!-- Sticky Modern Navigation Header -->
-  <header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-    <div class="h-16 w-full px-margin md:px-margin-tablet lg:px-margin-desktop flex items-center justify-between gap-gutter">
-      <!-- Logo & Brand -->
-      <a href="index.html" class="flex items-center gap-space-md text-inherit no-underline">
-        <div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-on-primary-container shadow-sm">
-          <span class="material-symbols-outlined text-[24px]">eco</span>
-        </div>
-        <div class="flex flex-col">
-          <span class="font-headline-sm text-headline-sm text-on-surface leading-none tracking-tight">SomaT</span>
-          <span class="font-label-sm text-label-sm text-on-surface-variant leading-none mt-1">Sistem Diagnosis Awal Daun Tomat AI</span>
-        </div>
+<body>
+  <div class="m3-app-shell">
+    <!-- Desktop M3 Navigation Rail (>= 840px) -->
+    <aside class="m3-nav-rail" aria-label="Navigasi utama">
+      <a class="m3-nav-rail__brand" href="index.html" aria-label="SomaT Beranda">
+        <span data-icon="eco" data-icon-size="lg"></span>
       </a>
-
-      <!-- Navigation Tabs -->
-      <nav class="hidden md:flex items-center gap-space-xs p-1 bg-surface-container-low rounded-xl">
-        <a href="index.html" class="px-space-md py-space-xs rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all">
-          Pemeriksaan Tanaman
+      <a class="m3-nav-rail__fab" href="index.html" title="Periksa foto daun baru" aria-label="Periksa foto daun baru">
+        <span data-icon="plus" data-icon-size="lg"></span>
+      </a>
+      <nav class="m3-nav-rail__items">
+        <a class="m3-nav-item" href="index.html">
+          <span class="m3-nav-item__indicator"><span data-icon="scan"></span></span>
+          <span>Periksa</span>
         </a>
-        <a href="history.html" class="px-space-md py-space-xs bg-primary-container text-on-primary-container font-label-lg text-label-lg rounded-xl shadow-sm transition-all">
-          Riwayat Diagnosis Awal
+        <a class="m3-nav-item" href="history.html" aria-current="page">
+          <span class="m3-nav-item__indicator"><span data-icon="history"></span></span>
+          <span>Riwayat</span>
         </a>
       </nav>
+      <button type="button" class="m3-nav-item" data-toggle-mode aria-pressed="false">
+        <span class="m3-nav-item__indicator"><span data-mode-icon><span data-icon="moon" data-icon-size="sm"></span></span></span>
+        <span data-mode-label>Gelap</span>
+      </button>
+      <button type="button" id="logoutBtn" class="m3-nav-item">
+        <span class="m3-nav-item__indicator"><span data-icon="logout"></span></span>
+        <span>Keluar</span>
+      </button>
+    </aside>
 
-      <!-- User Greeting & Logout -->
-      <div class="flex items-center gap-space-md">
-        <div class="flex items-center gap-space-sm pl-space-md py-1 bg-surface-container-low rounded-full">
-          <span id="userName" class="font-label-md text-label-md text-on-surface font-medium hidden sm:inline">Petani Hebat</span>
-          <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-            <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
+    <!-- Main Column -->
+    <div class="m3-app-main">
+      <header class="m3-topbar">
+        <div class="m3-topbar__title-wrap">
+          <div>
+            <h1 class="t-title-lg">Riwayat Pemeriksaan</h1>
+            <p id="totalCheckedSubtitle" class="t-body-sm text-muted">Memuat ringkasan catatan kebun…</p>
           </div>
         </div>
-        <button id="logoutBtn" type="button" class="flex items-center gap-1 px-space-md py-1.5 rounded-xl font-label-md text-label-md text-on-surface-variant hover:text-tertiary hover:bg-surface-container transition-all">
-          <span class="material-symbols-outlined text-[18px]">logout</span>
-          <span class="hidden sm:inline">Keluar</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content Body -->
-  <main class="w-full pt-16 bg-background min-h-screen">
-    <div class="flex flex-col w-full">
-      <div class="w-full px-margin md:px-margin-tablet lg:px-margin-desktop py-space-xl flex flex-col gap-space-xl max-w-[1440px] mx-auto">
-
-        <!-- Top Bar: Title & High-level actions -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-lg bg-surface-container-lowest p-space-lg md:p-space-xl rounded-xl shadow-sm border border-outline-variant/30">
-          <div class="flex flex-col max-w-2xl">
-            <h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight leading-tight">Riwayat Diagnosis Awal Daun Tomat</h1>
-            <p class="font-body-md text-body-md text-on-surface-variant mt-1.5 leading-relaxed">
-              Daftar catatan foto dan diagnosis awal kondisi kebun tomat Anda secara berkala agar tanaman tetap sehat dan panen maksimal.
-            </p>
-          </div>
-          <div class="flex items-center flex-shrink-0">
-            <a href="index.html" class="flex items-center justify-center gap-space-xs px-space-xl py-3 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-secondary transition active:scale-[0.98] w-full md:w-auto text-decoration-none">
-              <span class="material-symbols-outlined text-[20px]">add_photo_alternate</span>
-              <span>+ Periksa Daun Baru</span>
-            </a>
+        <div class="m3-topbar__actions">
+          <span class="status-pill status-pill--verified tabular">
+            <span id="totalCheckedCount">0</span> Catatan
+          </span>
+          <button type="button" class="m3-icon-btn" data-toggle-mode aria-pressed="false" aria-label="Ganti mode tema">
+            <span data-mode-icon><span data-icon="moon" data-icon-size="sm"></span></span>
+          </button>
+          <a href="index.html" class="m3-btn m3-btn--filled m3-btn--sm">
+            <span data-icon="camera" data-icon-size="sm"></span>
+            Periksa Baru
+          </a>
+          <div class="m3-user-pill">
+            <span class="m3-avatar"><span data-icon="person" data-icon-size="sm"></span></span>
+            <span id="userName" class="t-label-md m3-user-pill__name">Petani</span>
           </div>
         </div>
+      </header>
 
-                <!-- Agronomic Screening Disclaimer Banner -->
-        <div class="flex items-center gap-2.5 p-space-sm bg-surface-container-low rounded-xl text-on-surface-variant font-body-sm text-body-sm border border-outline-variant/30">
-          <span class="material-symbols-outlined text-primary text-[20px] shrink-0">info</span>
-          <span><strong>Pemberitahuan:</strong> Seluruh riwayat analisis merupakan <strong>diagnosis awal</strong> berbasis pemrosesan citra AI untuk membantu monitoring kebun Anda secara berkala.</span>
-        </div>
-
-        <!-- Main Table Container -->
-        <div class="bg-surface-container-lowest rounded-xl shadow-sm flex flex-col overflow-hidden border border-outline-variant/30">
-          
-          <!-- Toolbar: Search, Filters, and Refresh -->
-          <div class="p-space-lg flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-space-md bg-surface-container-low/40 border-b border-outline-variant/20">
-            <div class="relative flex-1 min-w-[280px]">
-              <span class="material-symbols-outlined text-[20px] text-outline absolute left-3.5 top-1/2 -translate-y-1/2">search</span>
-              <input id="historySearchInput" class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-surface-container-lowest font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest shadow-sm border border-outline-variant/30" placeholder="Cari jenis penyakit atau tanggal cek..." type="text">
-            </div>
-            <div class="flex flex-wrap items-center gap-space-sm flex-shrink-0 justify-between sm:justify-start">
-              <div class="flex items-center p-1 bg-surface-container rounded-xl gap-1">
-                <button id="filter-all" type="button" class="filter-chip px-space-md py-2 rounded-lg font-label-md text-label-md bg-primary text-on-primary shadow-sm transition">Semua Catatan (0)</button>
-                <button id="filter-supported" type="button" class="filter-chip px-space-md py-2 rounded-lg font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:text-on-surface transition">Meyakinkan (0)</button>
-                <button id="filter-review" type="button" class="filter-chip px-space-md py-2 rounded-lg font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:text-on-surface transition">Perlu Dicek (0)</button>
-              </div>
-              <div class="flex items-center gap-space-xs">
-                <button id="refreshBtn" type="button" class="w-10 h-10 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container transition border border-outline-variant/30" title="Muat Ulang Data">
-                  <span class="material-symbols-outlined text-[18px]">refresh</span>
-                </button>
+      <main class="page-body">
+        <!-- Shared Toolbar: Search + Filter Chips + Refresh -->
+        <section class="m3-card m3-card--filled" aria-label="Pencarian dan filter riwayat">
+          <div class="history-toolbar">
+            <div class="m3-field history-search">
+              <label for="historySearchInput" class="sr-only">Cari riwayat diagnosis</label>
+              <div class="m3-field__control">
+                <span data-icon="search" data-icon-size="sm" class="m3-field__icon"></span>
+                <input
+                  id="historySearchInput"
+                  type="search"
+                  class="m3-field__input m3-field__input--leading"
+                  style="min-height:42px"
+                  placeholder="Cari penyakit, status, atau tanggal…"
+                >
               </div>
             </div>
-          </div>
 
+            <div class="filter-group" role="group" aria-label="Filter status riwayat">
+              <button id="filter-all" type="button" class="m3-chip is-active" aria-pressed="true">Semua Catatan (0)</button>
+              <button id="filter-supported" type="button" class="m3-chip" aria-pressed="false">Meyakinkan (0)</button>
+              <button id="filter-review" type="button" class="m3-chip" aria-pressed="false">Perlu Dicek (0)</button>
+              <button id="refreshBtn" type="button" class="m3-icon-btn" title="Muat ulang riwayat" aria-label="Muat ulang riwayat">
+                <span data-icon="refresh" data-icon-size="sm"></span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Error Banner (Separated from Empty State) -->
+        <div id="errorState" class="m3-banner m3-banner--error hidden" role="alert"></div>
+
+        <!-- History Table Container -->
+        <section class="m3-card m3-card--elevated" aria-label="Daftar catatan pemeriksaan">
           <!-- Loading State -->
-          <div id="loadingState" class="py-space-xl text-center text-on-surface-variant font-label-md flex flex-col items-center justify-center gap-2">
-            <div class="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-            <span>Memuat catatan riwayat kebun...</span>
+          <div id="loadingState" class="empty-state">
+            <div class="m3-spinner"></div>
+            <p class="t-body-md text-muted">Memuat riwayat pemeriksaan…</p>
           </div>
 
           <!-- Empty State -->
-          <div id="emptyState" class="hidden py-space-xl px-space-lg text-center flex flex-col items-center justify-center gap-space-sm text-on-surface-variant">
-            <div class="w-16 h-16 rounded-full bg-secondary-container flex items-center justify-center text-primary mb-1">
-              <span class="material-symbols-outlined text-[32px]">yard</span>
+          <div id="emptyState" class="empty-state hidden">
+            <div class="dropzone__icon">
+              <span data-icon="history" data-icon-size="lg"></span>
             </div>
-            <span class="font-headline-sm text-headline-sm text-on-surface">Belum Ada Riwayat Pemeriksaan</span>
-            <p class="font-body-sm text-body-sm text-on-surface-variant max-w-md">
-              Anda belum memiliki catatan pemeriksaan daun tomat. Mulai unggah foto daun pertama Anda di halaman pemeriksaan.
+            <h2 class="t-title-lg">Belum Ada Riwayat Pemeriksaan</h2>
+            <p class="t-body-md text-muted" style="max-width:44ch">
+              Mulai pemeriksaan foto daun tomat pertama Anda agar riwayat pantauan kebun tersimpan otomatis di sini.
             </p>
-            <a href="index.html" class="mt-2 px-space-lg py-2 rounded-xl bg-primary text-on-primary font-label-md text-label-md shadow-sm hover:opacity-90 transition">
-              Periksa Daun Sekarang
+            <a href="index.html" class="m3-btn m3-btn--filled" style="margin-top:6px">
+              <span data-icon="camera" data-icon-size="sm"></span>
+              Mulai Pemeriksaan
             </a>
           </div>
 
-          <!-- Data Table -->
-          <div class="w-full overflow-x-auto">
-            <table id="historyTable" class="w-full text-left font-body-md text-body-md border-collapse hidden">
+          <!-- Table -->
+          <div id="historyTable" class="m3-table-wrap hidden">
+            <table class="m3-table">
               <thead>
-                <tr class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">
-                  <th class="py-3 px-space-lg w-20" scope="col">Foto Daun</th>
-                  <th class="py-3 px-space-lg" scope="col">Kondisi / Diagnosis Awal</th>
-                  <th class="py-3 px-space-lg" scope="col">Status Hasil</th>
-                  <th class="py-3 px-space-lg" scope="col">Kondisi Daun</th>
-                  <th class="py-3 px-space-lg" scope="col">Waktu Cek</th>
-                  <th class="py-3 px-space-lg text-right w-36" scope="col">Aksi</th>
+                <tr>
+                  <th>Foto</th>
+                  <th>Diagnosis Awal</th>
+                  <th>Status</th>
+                  <th>Ringkasan Daun</th>
+                  <th>Waktu</th>
+                  <th style="text-align:right">Aksi</th>
                 </tr>
               </thead>
-              <tbody id="historyTableBody" class="text-on-surface divide-y-0">
-                <!-- Dynamically populated by history.js -->
-              </tbody>
+              <tbody id="historyTableBody"></tbody>
             </table>
           </div>
 
           <!-- Pagination Footer -->
-          <div id="paginationFooter" class="p-space-lg bg-surface-container-low/30 flex flex-col sm:flex-row items-center justify-between gap-space-md border-t border-outline-variant/20 hidden">
-            <div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
-              <span>Menampilkan</span>
-              <span id="pageShowingText" class="font-semibold text-on-surface">1 - 10</span>
-              <span>dari</span>
-              <span id="pageTotalText" class="font-semibold text-on-surface">0</span>
-              <span>riwayat hasil diagnosis awal</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button id="prevPageBtn" type="button" class="px-3 py-1.5 rounded-xl bg-surface-container-lowest shadow-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md flex items-center gap-1 transition disabled:opacity-40 disabled:cursor-not-allowed">
-                <span class="material-symbols-outlined text-[16px]">west</span>
-                <span class="hidden sm:inline">Sebelumnya</span>
+          <div id="paginationFooter" class="pagination-bar hidden">
+            <span class="t-body-sm text-muted tabular">
+              Menampilkan <strong id="pageShowingText">0 - 0</strong> dari <strong id="pageTotalText">0</strong> catatan
+            </span>
+            <div style="display:flex;align-items:center;gap:6px">
+              <button id="prevPageBtn" type="button" class="m3-icon-btn" aria-label="Halaman sebelumnya" title="Halaman sebelumnya">
+                <span data-icon="chevronLeft" data-icon-size="sm"></span>
               </button>
-              <div id="paginationNumbers" class="flex items-center gap-1">
-                <!-- Page numbers generated dynamically -->
-              </div>
-              <button id="nextPageBtn" type="button" class="px-3 py-1.5 rounded-xl bg-surface-container-lowest shadow-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md flex items-center gap-1 transition disabled:opacity-40 disabled:cursor-not-allowed">
-                <span class="hidden sm:inline">Selanjutnya</span>
-                <span class="material-symbols-outlined text-[16px]">east</span>
+              <div id="paginationNumbers" class="pagination-nums"></div>
+              <button id="nextPageBtn" type="button" class="m3-icon-btn" aria-label="Halaman berikutnya" title="Halaman berikutnya">
+                <span data-icon="chevronRight" data-icon-size="sm"></span>
               </button>
             </div>
           </div>
-        </div>
-
-      </div>
+        </section>
+      </main>
     </div>
-  </main>
 
-  <!-- Modern Clean Footer -->
-  <footer class="w-full bg-surface-container-low py-space-lg border-t border-outline-variant/40 mt-space-xl">
-    <div class="w-full max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop flex flex-col sm:flex-row items-center justify-between gap-space-md text-center sm:text-left">
-      <div class="flex items-center gap-space-sm">
-        <span class="font-label-md text-label-md text-on-surface-variant">© 2026 SomaT - Solusi Tomat Sehat</span>
-      </div>
-    </div>
-  </footer>
+    <!-- Mobile Bottom Navigation Bar (< 840px) -->
+    <nav class="m3-bottom-nav" aria-label="Navigasi ponsel">
+      <a class="m3-nav-item" href="index.html">
+        <span class="m3-nav-item__indicator"><span data-icon="scan"></span></span>
+        <span>Periksa</span>
+      </a>
+      <a class="m3-nav-item" href="history.html" aria-current="page">
+        <span class="m3-nav-item__indicator"><span data-icon="history"></span></span>
+        <span>Riwayat</span>
+      </a>
+      <button type="button" class="m3-nav-item" data-toggle-mode aria-pressed="false">
+        <span class="m3-nav-item__indicator"><span data-mode-icon><span data-icon="moon" data-icon-size="sm"></span></span></span>
+        <span data-mode-label>Gelap</span>
+      </button>
+      <button type="button" class="m3-nav-item" data-logout-trigger>
+        <span class="m3-nav-item__indicator"><span data-icon="logout"></span></span>
+        <span>Keluar</span>
+      </button>
+    </nav>
+  </div>
 
-  <!-- Scripts -->
-  <script src="js/config.js?v=2.1"></script>
-  <script src="js/auth.js?v=2.1"></script>
-  <script src="js/history.js?v=2.1"></script>
+  <script src="js/config.js"></script>
+  <script src="js/history.js"></script>
 </body>
 </html>
