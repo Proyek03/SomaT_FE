@@ -66,16 +66,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     const statAcceptedText = document.getElementById('stat-accepted-text');
     const statReviewText = document.getElementById('stat-review-text');
 
-    // Map & Chips
+    // Map Elements
     const toggleBboxes = document.getElementById('toggle-bboxes');
     const bboxContainer = document.getElementById('bbox-container');
     const legendAccepted = document.getElementById('legend-accepted');
     const legendReview = document.getElementById('legend-review');
-    const chipsTitle = document.getElementById('chips-title');
-    const leafChipScroller = document.getElementById('leaf-chip-scroller');
 
-    // Tabs
+    // Tabs & Leaf Table
     const farmerTableBody = document.getElementById('farmerTableBody');
+    const leafTableFooter = document.getElementById('leafTableFooter');
+    const leafTableCountText = document.getElementById('leafTableCountText');
+    const toggleAllLeavesBtn = document.getElementById('toggleAllLeavesBtn');
     const leafSearchInput = document.getElementById('leafSearchInput');
     const filterAllBtn = document.getElementById('filter-all');
     const filterReviewBtn = document.getElementById('filter-review');
@@ -106,6 +107,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     let currentResult = null;
     let selectedRegionIdx = 0;
     let currentFilter = 'all';
+    let showAllLeaves = false;
+    const LEAF_PAGE_LIMIT = 10;
     let originalImageWidth = 0;
     let originalImageHeight = 0;
 
@@ -415,7 +418,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         }
 
-        renderRegionChips(regions);
+        showAllLeaves = false;
         renderLeavesTable(regions);
         selectedRegionIdx = 0;
         if (regions.length > 0) selectLeaf(0);
@@ -518,34 +521,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    function renderRegionChips(regions) {
-        if (!leafChipScroller) return;
-        leafChipScroller.replaceChildren();
-
-        if (!regions || regions.length === 0) {
-            if (chipsTitle) chipsTitle.textContent = 'Tidak ada daun terpisah (Analisis Utuh)';
-            return;
-        }
-
-        if (chipsTitle) chipsTitle.textContent = `Lompat ke Nomor Daun (${regions.length} Bagian):`;
-
-        regions.forEach((r, idx) => {
-            const regNum = r.region_id !== undefined ? r.region_id + 1 : idx + 1;
-            const isAccepted = isRegionAccepted(r);
-
-            const chip = document.createElement('button');
-            chip.type = 'button';
-            chip.id = `chip-region-${idx}`;
-            chip.className = `leaf-chip${isAccepted ? '' : ' is-review'}`;
-            chip.dataset.regionIndex = String(idx);
-            chip.setAttribute('aria-pressed', String(idx === selectedRegionIdx));
-            chip.textContent = `#${regNum} (${isAccepted ? 'Yakin' : 'Dicek'})`;
-            chip.addEventListener('click', () => selectLeaf(idx));
-
-            leafChipScroller.appendChild(chip);
-        });
-    }
-
     function selectLeaf(idx) {
         if (!currentResult || !currentResult.regions || !currentResult.regions[idx]) return;
         selectedRegionIdx = idx;
@@ -553,13 +528,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         const regNum = r.region_id !== undefined ? r.region_id + 1 : idx + 1;
         const isAccepted = isRegionAccepted(r);
         const diagName = friendlyDiseaseName(r.final_diagnosis || r.resnet_class || r.resnet_label || 'Tanaman');
-
-        document.querySelectorAll('.leaf-chip').forEach((c) => {
-            const cIdx = Number(c.dataset.regionIndex);
-            const active = cIdx === idx;
-            c.classList.toggle('is-selected', active);
-            c.setAttribute('aria-pressed', String(active));
-        });
 
         updateBoxHighlight(idx);
 
@@ -684,6 +652,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         farmerTableBody.replaceChildren();
 
         if (!regions || regions.length === 0) {
+            if (leafTableFooter) leafTableFooter.classList.add('hidden');
             const tr = document.createElement('tr');
             const td = document.createElement('td');
             td.colSpan = 4;
@@ -704,13 +673,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const query = (leafSearchInput ? leafSearchInput.value : '').toLowerCase().trim();
 
+        const filteredEntries = [];
         regions.forEach((r, idx) => {
             const regNum = r.region_id !== undefined ? r.region_id + 1 : idx + 1;
             const isAccepted = isRegionAccepted(r);
             const diag = friendlyDiseaseName(r.final_diagnosis || r.resnet_class || r.resnet_label || 'Daun Tomat');
             const indSub = shortIndonesianName(r.final_diagnosis || r.resnet_class || r.resnet_label || '');
-            const confRaw = getRawConfidence(r);
-            const confText = confRaw !== null ? `${formatConfidencePct(confRaw)} keyakinan` : 'Skor —';
 
             if (currentFilter === 'accepted' && !isAccepted) return;
             if (currentFilter === 'review' && isAccepted) return;
@@ -720,6 +688,15 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const matchDiag = diag.toLowerCase().includes(query) || indSub.toLowerCase().includes(query);
                 if (!matchNum && !matchDiag) return;
             }
+            filteredEntries.push({ r, idx, regNum, isAccepted, diag, indSub });
+        });
+
+        const totalFiltered = filteredEntries.length;
+        const visibleEntries = showAllLeaves ? filteredEntries : filteredEntries.slice(0, LEAF_PAGE_LIMIT);
+
+        visibleEntries.forEach(({ r, idx, regNum, isAccepted, diag, indSub }) => {
+            const confRaw = getRawConfidence(r);
+            const confText = confRaw !== null ? `${formatConfidencePct(confRaw)} keyakinan` : 'Skor —';
 
             const tr = document.createElement('tr');
             tr.dataset.regionIndex = String(idx);
@@ -759,6 +736,23 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             tr.append(tdNum, tdDiag, tdStatus, tdAct);
             farmerTableBody.appendChild(tr);
+        });
+
+        if (leafTableFooter && toggleAllLeavesBtn && leafTableCountText) {
+            if (totalFiltered > LEAF_PAGE_LIMIT) {
+                leafTableFooter.classList.remove('hidden');
+                leafTableCountText.textContent = `Menampilkan ${visibleEntries.length} dari ${totalFiltered} daun`;
+                toggleAllLeavesBtn.textContent = showAllLeaves ? 'Tampilkan 10 Baris' : `Lihat Semua (${totalFiltered})`;
+            } else {
+                leafTableFooter.classList.add('hidden');
+            }
+        }
+    }
+
+    if (toggleAllLeavesBtn) {
+        toggleAllLeavesBtn.addEventListener('click', () => {
+            showAllLeaves = !showAllLeaves;
+            if (currentResult) renderLeavesTable(currentResult.regions);
         });
     }
 

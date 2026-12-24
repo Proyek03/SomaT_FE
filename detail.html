@@ -171,11 +171,6 @@
                   <span data-icon="expand"></span>
                 </button>
               </div>
-
-              <div style="margin-top:14px">
-                <div id="chips-title" class="t-label-md text-muted">Pilih helai daun:</div>
-                <div id="leaf-chip-scroller" class="leaf-chip-scroller" role="group" aria-label="Daftar cepat helai daun"></div>
-              </div>
             </div>
 
             <!-- Right: Interactive 3-Tab XAI Inspector -->
@@ -203,7 +198,7 @@
                   </div>
                 </div>
 
-                <div class="m3-table-wrap">
+                <div class="m3-table-wrap leaf-table-wrap">
                   <table class="m3-table">
                     <thead>
                       <tr>
@@ -215,6 +210,11 @@
                     </thead>
                     <tbody id="farmerTableBody"></tbody>
                   </table>
+                </div>
+
+                <div id="leafTableFooter" class="leaf-table-footer hidden">
+                  <span id="leafTableCountText" class="t-body-sm text-muted tabular"></span>
+                  <button id="toggleAllLeavesBtn" type="button" class="m3-btn m3-btn--outlined m3-btn--sm">Lihat Semua</button>
                 </div>
               </div>
 
