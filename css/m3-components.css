@@ -554,7 +554,8 @@ a {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  flex-shrink: 0;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .m3-user-pill {
