@@ -1,679 +1,405 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-mode="light">
 <head>
   <meta charset="utf-8">
-  <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>SomaT - Diagnosis Awal Daun Tomat AI</title>
-  <link href="https://fonts.googleapis.com" rel="preconnect">
-  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-  <style>
-    @layer base {
-      html, body { margin: 0; padding: 0; }
-      body { overscroll-behavior: none; }
-      main > :first-child { margin-top: 0 !important; }
-      main > :last-child { margin-bottom: 0 !important; }
-    }
-    ::-webkit-scrollbar { display: none; }
-    .leaf-box { transition: all 0.15s ease-in-out; }
-    .leaf-box:hover { z-index: 20; transform: scale(1.02); }
-  </style>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script id="tailwind-config">
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          "colors": {
-            "on-secondary-fixed-variant": "#00513a",
-            "on-secondary-fixed": "#002115",
-            "background": "#faf8ff",
-            "surface-container-lowest": "#ffffff",
-            "on-surface-variant": "#3d4a42",
-            "outline-variant": "#bccac0",
-            "primary-fixed": "#85f8c4",
-            "outline": "#6d7a72",
-            "primary-container": "#00855d",
-            "on-tertiary-fixed": "#410004",
-            "surface-variant": "#dae2fd",
-            "surface-container-highest": "#dae2fd",
-            "surface-container": "#eaedff",
-            "tertiary": "#b61722",
-            "on-surface": "#131b2e",
-            "on-background": "#131b2e",
-            "on-secondary": "#ffffff",
-            "on-error-container": "#93000a",
-            "tertiary-fixed": "#ffdad7",
-            "surface-dim": "#d2d9f4",
-            "secondary-fixed-dim": "#7bd8b1",
-            "inverse-primary": "#68dba9",
-            "on-secondary-container": "#007353",
-            "inverse-surface": "#283044",
-            "secondary-container": "#97f5cc",
-            "surface": "#faf8ff",
-            "tertiary-container": "#da3437",
-            "primary-fixed-dim": "#68dba9",
-            "secondary": "#006c4e",
-            "surface-bright": "#faf8ff",
-            "surface-container-high": "#e2e7ff",
-            "primary": "#006948",
-            "on-primary-fixed-variant": "#005137",
-            "surface-container-low": "#f2f3ff",
-            "on-primary-container": "#f5fff7",
-            "inverse-on-surface": "#eef0ff",
-            "on-tertiary-fixed-variant": "#930013",
-            "on-primary": "#ffffff",
-            "surface-tint": "#006c4a",
-            "on-primary-fixed": "#002114",
-            "secondary-fixed": "#97f5cc",
-            "on-error": "#ffffff",
-            "on-tertiary-container": "#fffbff",
-            "on-tertiary": "#ffffff",
-            "error-container": "#ffdad6",
-            "error": "#ba1a1a",
-            "tertiary-fixed-dim": "#ffb3ad"
-          },
-          "borderRadius": {
-            "DEFAULT": "0.125rem",
-            "lg": "0.25rem",
-            "xl": "0.5rem",
-            "full": "0.75rem"
-          },
-          "spacing": {
-            "margin-desktop": "2rem",
-            "gutter": "1rem",
-            "space-lg": "1.25rem",
-            "space-xs": "0.25rem",
-            "margin": "1rem",
-            "space-xl": "2rem",
-            "space-md": "0.75rem",
-            "gutter-desktop": "1.5rem",
-            "margin-tablet": "1.5rem",
-            "space-sm": "0.5rem"
-          },
-          "fontFamily": {
-            "headline-lg-mobile": ["Plus Jakarta Sans"],
-            "body-lg": ["Inter"],
-            "headline-md": ["Plus Jakarta Sans"],
-            "headline-xl-mobile": ["Plus Jakarta Sans"],
-            "label-md": ["Inter"],
-            "headline-lg": ["Plus Jakarta Sans"],
-            "body-md": ["Inter"],
-            "headline-xl": ["Plus Jakarta Sans"],
-            "label-lg": ["Inter"],
-            "body-sm": ["Inter"],
-            "label-sm": ["Inter"],
-            "headline-sm": ["Plus Jakarta Sans"]
-          },
-          "fontSize": {
-            "headline-lg-mobile": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
-            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
-            "headline-xl-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
-            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
-            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
-            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
-            "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
-            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
-            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
-            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }]
-          }
-        }
-      }
-    };
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pemeriksaan Daun Tomat · SomaT</title>
+  <link rel="stylesheet" href="css/m3-tokens.css">
+  <link rel="stylesheet" href="css/m3-components.css">
+  <script src="js/m3-theme.js"></script>
 </head>
-<body class="bg-background font-body-md text-on-surface antialiased min-h-screen">
-
-  <!-- Sticky Modern Navigation Header -->
-  <header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-    <div class="h-16 w-full px-margin md:px-margin-tablet lg:px-margin-desktop flex items-center justify-between gap-gutter">
-      <!-- Logo & Brand -->
-      <a href="index.html" class="flex items-center gap-space-md text-inherit no-underline">
-        <div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-on-primary-container shadow-sm">
-          <span class="material-symbols-outlined text-[24px]">eco</span>
-        </div>
-        <div class="flex flex-col">
-          <span class="font-headline-sm text-headline-sm text-on-surface leading-none tracking-tight">SomaT</span>
-          <span class="font-label-sm text-label-sm text-on-surface-variant leading-none mt-1">Sistem Diagnosis Awal Daun Tomat AI</span>
-        </div>
+<body>
+  <div class="m3-app-shell">
+    <!-- Desktop M3 Navigation Rail (>= 840px) -->
+    <aside class="m3-nav-rail" aria-label="Navigasi utama">
+      <a class="m3-nav-rail__brand" href="index.html" aria-label="SomaT Beranda">
+        <span data-icon="eco" data-icon-size="lg"></span>
       </a>
-
-      <!-- Navigation Tabs -->
-      <nav class="hidden md:flex items-center gap-space-xs p-1 bg-surface-container-low rounded-xl">
-        <a href="index.html" class="px-space-md py-space-xs bg-primary-container text-on-primary-container font-label-lg text-label-lg rounded-xl shadow-sm transition-all">
-          Pemeriksaan Tanaman
+      <button type="button" id="rail-new-scan-btn" class="m3-nav-rail__fab" title="Periksa foto daun baru" aria-label="Periksa foto daun baru">
+        <span data-icon="plus" data-icon-size="lg"></span>
+      </button>
+      <nav class="m3-nav-rail__items">
+        <a class="m3-nav-item" href="index.html" aria-current="page">
+          <span class="m3-nav-item__indicator"><span data-icon="scan"></span></span>
+          <span>Periksa</span>
         </a>
-        <a href="history.html" class="px-space-md py-space-xs rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all">
-          Riwayat Diagnosis Awal
+        <a class="m3-nav-item" href="history.html">
+          <span class="m3-nav-item__indicator"><span data-icon="history"></span></span>
+          <span>Riwayat</span>
         </a>
+        <button type="button" class="m3-nav-item" data-open-guidance>
+          <span class="m3-nav-item__indicator"><span data-icon="help"></span></span>
+          <span>Panduan</span>
+        </button>
       </nav>
+      <button type="button" class="m3-nav-item" data-toggle-mode aria-pressed="false">
+        <span class="m3-nav-item__indicator"><span data-mode-icon><span data-icon="moon" data-icon-size="sm"></span></span></span>
+        <span data-mode-label>Gelap</span>
+      </button>
+      <button type="button" id="logoutBtn" class="m3-nav-item">
+        <span class="m3-nav-item__indicator"><span data-icon="logout"></span></span>
+        <span>Keluar</span>
+      </button>
+    </aside>
 
-      <!-- User Greeting & Logout -->
-      <div class="flex items-center gap-space-md">
-        <div class="flex items-center gap-space-sm pl-space-md py-1 bg-surface-container-low rounded-full">
-          <span id="userName" class="font-label-md text-label-md text-on-surface font-medium hidden sm:inline">Petani Hebat</span>
-          <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-            <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
+    <!-- Main Column -->
+    <div class="m3-app-main">
+      <header class="m3-topbar">
+        <div class="m3-topbar__title-wrap">
+          <div>
+            <h1 class="t-title-lg">Pemeriksaan Daun Tomat</h1>
+            <p id="status-badge-text" class="t-body-sm text-muted">Skrining awal berbasis deteksi lesi YOLOv8 dan klasifikasi ResNet9</p>
           </div>
         </div>
-        <button id="logoutBtn" type="button" class="flex items-center gap-1 px-space-md py-1.5 rounded-xl font-label-md text-label-md text-on-surface-variant hover:text-tertiary hover:bg-surface-container transition-all">
-          <span class="material-symbols-outlined text-[18px]">logout</span>
-          <span class="hidden sm:inline">Keluar</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content Body -->
-  <main class="w-full pt-16 bg-background min-h-screen">
-    <div class="flex flex-col w-full">
-      <div class="w-full max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-space-md">
-
-        <!-- Top Action Bar & Status Header -->
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md mb-space-md bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
-          <div class="flex flex-col">
-            <div class="flex items-center gap-space-sm flex-wrap">
-              <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Pemeriksaan & Diagnosis Awal Daun Tomat</h1>
-            </div>
-            <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-              Skrining dan diagnosis awal terpadu berbasis deteksi lesi YOLOv8 & klasifikasi presisi ResNet9.
-            </p>
+        <div class="m3-topbar__actions">
+          <button type="button" class="m3-icon-btn" data-toggle-mode aria-pressed="false" aria-label="Ganti mode tema">
+            <span data-mode-icon><span data-icon="moon" data-icon-size="sm"></span></span>
+          </button>
+          <button id="guidance-btn" type="button" class="m3-btn m3-btn--outlined m3-btn--sm">
+            <span data-icon="help" data-icon-size="sm"></span>
+            Panduan Foto
+          </button>
+          <button id="upload-toggle-btn" type="button" class="m3-btn m3-btn--filled m3-btn--sm">
+            <span data-icon="camera" data-icon-size="sm"></span>
+            Periksa Baru
+          </button>
+          <div class="m3-user-pill">
+            <span class="m3-avatar"><span data-icon="person" data-icon-size="sm"></span></span>
+            <span id="userName" class="t-label-md m3-user-pill__name">Petani</span>
           </div>
-          <div class="flex items-center gap-space-sm flex-wrap">
-            <button id="guidance-btn" type="button" class="px-space-md py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-all">
-              <span class="material-symbols-outlined text-[18px]">help_outline</span>
-              Panduan Foto
+        </div>
+      </header>
+
+      <main class="page-body">
+        <!-- Alert Box -->
+        <div id="alertBox" class="m3-banner hidden" role="alert"></div>
+
+        <!-- Upload Panel -->
+        <section id="upload-panel" class="m3-card m3-card--filled" aria-label="Unggah foto daun tomat">
+          <div class="panel-head">
+            <div>
+              <h2 class="t-title-lg">Unggah Foto Daun Tomat</h2>
+              <p class="t-body-sm text-muted">Format JPG, PNG, atau WEBP hingga 15 MB dengan pencahayaan merata.</p>
+            </div>
+            <button id="close-upload-btn" type="button" class="m3-icon-btn hidden" aria-label="Tutup panel unggah" title="Tutup panel unggah">
+              <span data-icon="close"></span>
             </button>
           </div>
-        </div>
 
-        <!-- Alert Notification Box -->
-        <div id="alertBox" class="hidden mb-space-md p-space-md rounded-xl text-body-sm shadow-sm transition-all" role="alert"></div>
-
-        <!-- Collapsible Upload Dropzone & Loading Section -->
-        <div id="upload-panel" class="mb-space-md p-space-md bg-surface-container-low rounded-xl transition-all duration-200 shadow-sm">
-          <div class="flex items-center justify-between mb-space-sm">
-            <div class="flex items-center gap-space-sm">
-              <span class="material-symbols-outlined text-primary text-[22px]">cloud_upload</span>
-              <span class="font-headline-sm text-headline-sm text-on-surface">Unggah Foto /Ambil Gambar Daun Tomat</span>
+          <div id="dropZone" class="dropzone">
+            <div class="dropzone__icon">
+              <span data-icon="camera" data-icon-size="xl"></span>
             </div>
+            <h3 class="t-title-md">Tarik dan lepas foto daun ke sini</h3>
+            <p class="t-body-md text-muted" style="max-width:46ch">
+              Arahkan kamera 20–30 cm dari daun tomat agar pola bercak terlihat tajam dan tidak tertutup bayangan.
+            </p>
+            <label class="m3-btn m3-btn--filled m3-btn--lg">
+              <span data-icon="folder" data-icon-size="sm"></span>
+              Pilih Gambar
+              <input id="fileInput" type="file" accept="image/*" class="sr-only">
+            </label>
           </div>
 
-          <!-- Drag & Drop Zone -->
-          <div id="dropZone" class="border-2 border-dashed border-outline-variant hover:border-primary bg-surface-container-lowest rounded-xl p-space-lg text-center cursor-pointer transition-all duration-150">
-            <div class="flex flex-col items-center justify-center gap-2">
-              <div class="w-14 h-14 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center mb-1">
-                <span class="material-symbols-outlined text-[32px]">photo_camera</span>
-              </div>
-              <span class="font-headline-sm text-headline-sm text-on-surface">Tarik & Lepas Foto Daun ke Sini</span>
-              <span class="font-body-sm text-body-sm text-on-surface-variant max-w-md">
-                Mendukung format JPG, JPEG, atau PNG hingga 15MB. Pastikan permukaan daun tomat terlihat jelas dan terkena cahaya merata.
-              </span>
-              <div class="mt-2">
-                <label class="cursor-pointer inline-flex items-center gap-2 px-space-lg py-2.5 bg-primary text-on-primary font-label-md text-label-md rounded-xl hover:opacity-90 shadow-sm transition-opacity">
-                  <span class="material-symbols-outlined text-[18px]">folder_open</span>
-                  Pilih Gambar
-                  <input id="fileInput" type="file" accept="image/*" class="hidden">
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Selected File Preview Bar -->
-          <div id="uploadPreviewContainer" class="hidden mt-space-sm p-space-sm bg-surface-container-lowest rounded-xl border border-outline-variant/60 flex flex-col sm:flex-row items-center justify-between gap-space-md">
-            <div class="flex items-center gap-space-md w-full sm:w-auto">
-              <img id="sourceImagePreview" class="w-16 h-16 rounded-lg object-cover border border-outline-variant shrink-0" alt="Preview">
-              <div class="flex flex-col overflow-hidden">
-                <span id="previewFileName" class="font-label-lg text-label-lg text-on-surface font-semibold truncate">foto_daun.jpg</span>
-                <span class="font-label-sm text-label-sm text-secondary flex items-center gap-1 mt-0.5">
-                  <span class="material-symbols-outlined text-[14px]">check_circle</span>
+          <!-- Draft File Preview Bar -->
+          <div id="uploadPreviewContainer" class="selected-file-bar hidden">
+            <div class="selected-file-bar__info">
+              <img id="sourceImagePreview" class="selected-file-bar__thumb" alt="Pratinjau foto daun terpilih">
+              <div style="min-width:0">
+                <div id="previewFileName" class="t-title-sm" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">foto_daun.jpg</div>
+                <div class="t-body-sm text-primary" style="display:inline-flex;align-items:center;gap:4px;margin-top:2px">
+                  <span data-icon="check" data-icon-size="sm"></span>
                   Foto siap dianalisis
-                </span>
+                </div>
               </div>
             </div>
-            <div class="flex items-center gap-space-sm w-full sm:w-auto">
-              <button id="predictBtn" type="button" class="w-full sm:w-auto px-space-lg py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-2 shadow-sm hover:opacity-90 transition-opacity">
-                <span class="material-symbols-outlined text-[20px]">biotech</span>
-                Periksa Sekarang
-              </button>
-            </div>
+            <button id="predictBtn" type="button" class="m3-btn m3-btn--filled">
+              <span data-icon="biotech" data-icon-size="sm"></span>
+              Periksa Sekarang
+            </button>
           </div>
 
-          <!-- Multi-stage Animated Loading Card -->
-          <div id="loadingSpinner" class="hidden mt-space-sm p-space-lg bg-surface-container-lowest rounded-xl shadow-sm border border-secondary-fixed">
-            <div class="flex items-center justify-between mb-space-sm">
-              <div class="flex items-center gap-2.5">
-                <div class="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-                <span id="loadingTitle" class="font-headline-sm text-headline-sm text-on-surface">Memproses Citra Daun...</span>
+          <!-- Multi-Stage Progress Card -->
+          <div id="loadingSpinner" class="loading-card hidden" aria-live="polite">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="m3-spinner"></div>
+                <span id="loadingTitle" class="t-title-md">Memproses Citra Daun…</span>
               </div>
-              <span id="loadingElapsedText" class="font-label-sm text-label-sm text-on-surface-variant font-mono">0.0 detik</span>
+              <span id="loadingElapsedText" class="t-label-md mono tabular text-muted">0.0s</span>
             </div>
-
-            <!-- Progress Bar -->
-            <div class="w-full bg-surface-container rounded-full h-2.5 overflow-hidden mb-space-sm">
-              <div id="loadingProgressBar" class="bg-primary h-full transition-all duration-300 rounded-full" style="width: 15%;"></div>
+            <div class="m3-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+              <div id="loadingProgressBar" class="m3-progress__bar" style="width:15%"></div>
             </div>
-
-            <!-- Step Indicator -->
-            <div class="flex items-center justify-between text-label-sm font-label-sm">
-              <div class="flex items-center gap-1.5 text-primary">
-                <span id="loadingStepIcon" class="material-symbols-outlined text-[16px]">hourglass_top</span>
-                <span id="loadingStepText">Mengunggah citra ke server...</span>
-              </div>
-              <span id="loadingPercentText" class="text-on-surface-variant font-medium">15%</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+              <span id="loadingStepText" class="t-body-sm text-primary">Mengunggah citra ke server…</span>
+              <span id="loadingPercentText" class="t-label-md tabular text-muted">15%</span>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- RESULTS AREA (Dynamically unhidden when prediction data exists) -->
-        <div id="results-area" class="hidden flex flex-col gap-space-md">
-
-          <!-- Diagnosis Summary Bento Banner -->
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-space-md mb-space-md">
-
-            <!-- Primary Indication Card -->
-            <div class="md:col-span-4 bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between gap-space-xs mb-space-sm">
-                  <span class="font-label-sm text-label-sm uppercase text-on-surface-variant tracking-wider">Hasil Diagnosis Awal</span>
-                  <span id="mainDiagnosisBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
-                    <span class="material-symbols-outlined text-[14px]">check_circle</span>
+        <!-- RESULTS AREA (Hidden until prediction completes) -->
+        <div id="results-area" class="hidden" style="display:flex;flex-direction:column;gap:var(--theme-grid-gap)">
+          <!-- Asymmetric Summary Bento -->
+          <section class="summary-grid" aria-label="Ringkasan hasil diagnosis awal">
+            <article class="summary-primary">
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <span id="mainDiagnosisBadge" class="status-pill status-pill--verified">
                     <span id="mainDiagnosisBadgeText">Diagnosis Awal Terverifikasi</span>
                   </span>
                 </div>
-                <div id="mainDiagnosisTitle" class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Leaf Mold</div>
-                <div id="mainDiagnosisScientific" class="font-headline-sm text-headline-sm text-on-surface-variant font-medium">(Kapang Daun / Jamur Beludru / Passalora fulva)</div>
+                <h2 id="mainDiagnosisTitle" class="t-display-sm"></h2>
+                <p id="mainDiagnosisScientific" class="t-title-sm summary-primary__sub"></p>
               </div>
-              <div class="mt-space-md pt-space-sm bg-surface-container-low p-space-sm rounded-xl flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span class="material-symbols-outlined text-primary text-[20px]">verified</span>
-                  <span class="font-label-md text-label-md text-on-surface">Tingkat Signifikansi</span>
-                </div>
-                <span id="mainDiagnosisSignificance" class="font-headline-sm text-headline-sm text-primary font-bold">15 / 41 Daun</span>
+              <div class="summary-meta-line">
+                <span class="t-body-sm summary-primary__sub">Tingkat signifikansi</span>
+                <strong id="mainDiagnosisSignificance" class="t-title-md t-metric tabular">—</strong>
               </div>
-            </div>
+            </article>
 
-            <!-- Action & Clinical Meaning Micro-Cards -->
-            <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-space-md">
-              <!-- Meaning -->
-              <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
-                <div>
-                  <div class="flex items-center gap-1.5 text-primary mb-1">
-                    <span class="material-symbols-outlined text-[18px]">biotech</span>
-                    <span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">Arti Diagnosis Awal</span>
-                  </div>
-                  <p id="whatMeansText" class="font-body-sm text-body-sm text-on-surface mt-1 leading-relaxed">
-                    Pola bercak klorosis dan miselium teridentifikasi pada area daun, disarankan periksa langsung pada permukaan bawah helai.
-                  </p>
-                </div>
-                <div id="whatMeansNote" class="mt-space-sm font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
-                  <span class="material-symbols-outlined text-[14px]">info</span>
-                  <span id="whatMeansNoteText">Kelembapan tinggi memicu sporulasi</span>
-                </div>
+            <article class="m3-card m3-card--elevated" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">
+              <div>
+                <h2 class="t-title-md">Arti Diagnosis &amp; Rekomendasi Cepat</h2>
+                <p id="whatMeansText" class="t-body-md text-muted" style="margin-top:6px"></p>
+                <ol id="actionSteps" class="protocol-list t-body-sm"></ol>
               </div>
+              <div class="t-label-sm text-primary" style="display:inline-flex;align-items:center;gap:6px">
+                <span data-icon="info" data-icon-size="sm"></span>
+                <span id="whatMeansNoteText"></span>
+              </div>
+            </article>
 
-              <!-- Rapid Protocols -->
-              <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
-                <div>
-                  <div class="flex items-center gap-1.5 text-tertiary mb-1">
-                    <span class="material-symbols-outlined text-[18px]">bolt</span>
-                    <span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">Rekomendasi Cepat</span>
+            <article class="m3-card m3-card--elevated">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <h2 class="t-title-md">Distribusi Deteksi</h2>
+                <span id="stat-total-label" class="t-label-md text-muted tabular">0 Total</span>
+              </div>
+              <div class="dist-body">
+                <div class="donut-wrap" aria-hidden="true">
+                  <svg viewBox="0 0 36 36">
+                    <circle cx="18" cy="18" r="14" fill="none" stroke="var(--md-sys-color-surface-container-highest)" stroke-width="3.8"></circle>
+                    <circle id="donut-accepted-circle" cx="18" cy="18" r="14" fill="none" stroke="var(--somat-verified-accent)" stroke-width="3.8" stroke-dasharray="0 88" stroke-linecap="round"></circle>
+                    <circle id="donut-review-circle" cx="18" cy="18" r="14" fill="none" stroke="var(--somat-review-accent)" stroke-width="3.8" stroke-dasharray="0 88" stroke-dashoffset="0" stroke-linecap="round"></circle>
+                  </svg>
+                  <div class="donut-center">
+                    <strong id="donut-total" class="t-title-lg t-metric tabular">0</strong>
                   </div>
-                  <ol id="actionSteps" class="font-body-sm text-body-sm text-on-surface mt-1 space-y-1">
-                    <li class="flex items-start gap-1.5">
-                      <span class="font-semibold text-primary">1.</span>
-                      <span>Periksa area bertanda oranye</span>
-                    </li>
-                    <li class="flex items-start gap-1.5">
-                      <span class="font-semibold text-primary">2.</span>
-                      <span>Isolasi tanaman bergejala parah</span>
-                    </li>
-                    <li class="flex items-start gap-1.5">
-                      <span class="font-semibold text-primary">3.</span>
-                      <span>Konsultasi mantri tani / PPL</span>
-                    </li>
-                  </ol>
                 </div>
-                <div id="rapidProtocolsNote" class="mt-space-sm font-label-sm text-label-sm text-secondary flex items-center gap-1 font-semibold">
-                  Tindakan preventif kurangi sebaran
+                <div class="dist-legend">
+                  <div class="dist-legend__item">
+                    <span class="status-dot status-dot--verified"></span>
+                    <span id="stat-accepted-text" class="tabular">0 Meyakinkan</span>
+                  </div>
+                  <div class="dist-legend__item">
+                    <span class="status-dot status-dot--review"></span>
+                    <span id="stat-review-text" class="tabular">0 Perlu Dicek</span>
+                  </div>
                 </div>
               </div>
+            </article>
+          </section>
 
-              <!-- Metrics Donut & Stat -->
-              <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
-                <div class="flex items-center justify-between mb-1">
-                  <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Distribusi Deteksi</span>
-                  <span id="stat-total-label" class="font-headline-sm text-headline-sm text-on-surface font-bold">41 Total</span>
-                </div>
-                <div class="flex items-center justify-around py-1">
-                  <div class="relative w-16 h-16 flex items-center justify-center">
-                    <svg class="w-16 h-16 transform -rotate-90" viewBox="0 0 36 36">
-                      <circle class="stroke-surface-container-high" cx="18" cy="18" fill="none" r="14" stroke-width="3.5"></circle>
-                      <circle id="donut-accepted-circle" class="stroke-primary" cx="18" cy="18" fill="none" r="14" stroke-dasharray="32.1 88" stroke-linecap="round" stroke-width="3.5"></circle>
-                      <circle id="donut-review-circle" cx="18" cy="18" fill="none" r="14" stroke="#da3437" stroke-dasharray="55.7 88" stroke-dashoffset="-32.1" stroke-linecap="round" stroke-width="3.5"></circle>
-                    </svg>
-                    <span id="donut-total" class="absolute font-headline-sm text-headline-sm text-on-surface font-bold text-center">41</span>
-                  </div>
-                  <div class="flex flex-col gap-1">
-                    <div class="flex items-center gap-1.5">
-                      <span class="w-2.5 h-2.5 rounded-full bg-primary shrink-0"></span>
-                      <span id="stat-accepted-text" class="font-label-sm text-label-sm text-on-surface">15 Meyakinkan</span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                      <span class="w-2.5 h-2.5 rounded-full bg-tertiary-container shrink-0"></span>
-                      <span id="stat-review-text" class="font-label-sm text-label-sm text-on-surface">26 Perlu Dicek</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <!-- Screening Disclaimer -->
+          <div class="m3-banner" role="note">
+            <span data-icon="verified"></span>
+            <p class="t-body-sm">
+              <strong>Skrining Awal Visual:</strong> Hasil AI ini membantu pemantauan cepat kebun tomat dan bukan pengganti uji laboratorium atau diagnosis definitif petugas proteksi tanaman.
+            </p>
           </div>
 
-                    <!-- Agronomic Screening Disclaimer Banner -->
-          <div class="flex items-start gap-2.5 p-space-sm bg-surface-container-low rounded-xl text-on-surface-variant font-body-sm text-body-sm border border-outline-variant/30 mb-space-md">
-            <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">verified_user</span>
-            <span><strong>Catatan Penting:</strong> Seluruh hasil analisis sistem AI ini merupakan <strong>diagnosis awal (skrining awal)</strong> berbasis pemrosesan citra visual untuk membantu pemantauan kebun secara cepat. Hasil ini bukan pengganti uji laboratorium atau diagnosa definitif petugas proteksi tanaman.</span>
-          </div>
-
-          <!-- Main Side-by-Side Interactive Workspace -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md items-start">
-
-            <!-- Left Column: Visual Detection Leaf Map -->
-            <div class="lg:col-span-6 flex flex-col gap-space-sm bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
-              <div class="flex items-center justify-between flex-wrap gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="material-symbols-outlined text-primary text-[20px]">crop_free</span>
-                  <h2 class="font-headline-sm text-headline-sm text-on-surface">Peta Deteksi Daun (YOLOv8)</h2>
-                </div>
-                <label class="flex items-center gap-2 cursor-pointer select-none">
-                  <input checked="" class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" id="toggle-bboxes" type="checkbox">
-                  <span class="font-label-sm text-label-sm text-on-surface-variant">Tampilkan Bounding Box & Label</span>
+          <!-- Side-by-Side Inspection Workspace (Evidence + Inspector) -->
+          <section class="workspace-grid" aria-label="Peta deteksi daun dan inspektor XAI">
+            <!-- Left: Leaf Detection Map -->
+            <div class="m3-card m3-card--elevated">
+              <div class="panel-head">
+                <h2 class="t-title-lg">Peta Deteksi Daun (YOLOv8)</h2>
+                <label class="switch-label">
+                  <input id="toggle-bboxes" type="checkbox" checked>
+                  Tampilkan kotak deteksi
                 </label>
               </div>
 
-              <!-- Legend Chips -->
-              <div class="flex items-center gap-space-xs flex-wrap py-1">
-                <span id="legend-accepted" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm">
-                  <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                  Meyakinkan (15)
-                </span>
-                <span id="legend-review" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">
-                  <span class="w-1.5 h-1.5 rounded-full bg-tertiary-container"></span>
-                  Perlu Dicek (26)
-                </span>
-                <span id="legend-low" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
-                  <span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
-                  Kualitas Rendah (0)
-                </span>
+              <div class="filter-group" style="margin-bottom:12px">
+                <span id="legend-accepted" class="status-pill status-pill--verified"><span class="status-dot status-dot--verified"></span>Meyakinkan (0)</span>
+                <span id="legend-review" class="status-pill status-pill--review"><span class="status-dot status-dot--review"></span>Perlu Dicek (0)</span>
+                <span id="legend-low" class="status-pill status-pill--low"><span class="status-dot status-dot--low"></span>Kualitas Rendah (0)</span>
               </div>
 
-              <!-- Leaf Map Visual Viewport -->
-              <div class="relative w-full min-h-[340px] max-h-[580px] rounded-xl overflow-hidden bg-surface-container-low group shadow-inner flex items-center justify-center p-2">
-                <div id="image-wrapper" class="relative inline-block max-w-full max-h-[560px] leading-none">
-                  <img id="overviewImage" class="max-w-full max-h-[560px] w-auto h-auto object-contain block select-none rounded-lg" alt="Deteksi Daun">
-                  <canvas id="overviewCanvas" class="max-w-full max-h-[560px] w-auto h-auto object-contain select-none hidden rounded-lg"></canvas>
-
-                  <!-- Bounding Boxes Overlay Layer -->
-                  <div class="absolute inset-0 pointer-events-none transition-opacity duration-150" id="bbox-container">
-                    <!-- Populated dynamically by predict.js -->
-                  </div>
+              <div class="canvas-viewport">
+                <div id="image-wrapper" class="image-wrapper">
+                  <img id="overviewImage" class="overview-img" alt="Citra kanopi daun tomat dengan kotak deteksi">
+                  <div id="bbox-container" class="bbox-container"></div>
                 </div>
+                <button id="zoom-overview-btn" type="button" class="m3-icon-btn canvas-zoom-btn" aria-label="Buka gambar penuh" title="Buka gambar penuh">
+                  <span data-icon="expand"></span>
+                </button>
+              </div>
 
-                <!-- Floating Tooltip Hint -->
-                <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between bg-surface-container-lowest/90 backdrop-blur-md px-space-md py-1.5 rounded-xl shadow-sm border border-outline-variant/30 pointer-events-none">
-                  <span class="font-label-sm text-label-sm text-on-surface flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[16px] text-primary">touch_app</span>
-                    Klik area kotak daun untuk melihat rincian XAI & Grad-CAM
-                  </span>
-                  <button type="button" class="pointer-events-auto w-6 h-6 flex items-center justify-center rounded bg-surface hover:bg-surface-container-high text-on-surface transition-colors" onclick="window.open(document.getElementById('overviewImage')?.src, '_blank');" title="Buka gambar penuh">
-                    <span class="material-symbols-outlined text-[16px]">fullscreen</span>
-                  </button>
-                </div>
+              <div style="margin-top:14px">
+                <div id="chips-title" class="t-label-md text-muted">Pilih helai daun:</div>
+                <div id="leaf-chip-scroller" class="leaf-chip-scroller" role="group" aria-label="Daftar cepat helai daun"></div>
               </div>
             </div>
 
-            <!-- Right Column: Interactive Tabbed Workspace -->
-            <div class="lg:col-span-6 flex flex-col bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
-
-              <!-- Tab Navigation Header -->
-              <div class="flex items-center gap-1 p-2 bg-surface-container-low">
-                <button class="workspace-tab flex-1 py-2 px-space-xs rounded-xl font-label-md text-label-md text-center bg-surface-container-lowest text-primary shadow-sm font-semibold transition-all" id="tab-btn-1" onclick="switchTab(1)">
-                  <span class="flex items-center justify-center gap-1">
-                    <span class="material-symbols-outlined text-[18px]">format_list_bulleted</span>
-                    <span id="tab1-label">Daftar Daun</span>
-                  </span>
-                </button>
-                <button class="workspace-tab flex-1 py-2 px-space-xs rounded-xl font-label-md text-label-md text-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" id="tab-btn-2" onclick="switchTab(2)">
-                  <span class="flex items-center justify-center gap-1">
-                    <span class="material-symbols-outlined text-[18px]">tune</span>
-                    <span>Perbaikan Citra</span>
-                  </span>
-                </button>
-                <button class="workspace-tab flex-1 py-2 px-space-xs rounded-xl font-label-md text-label-md text-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" id="tab-btn-3" onclick="switchTab(3)">
-                  <span class="flex items-center justify-center gap-1">
-                    <span class="material-symbols-outlined text-[18px]">biotech</span>
-                    <span>Analisis Gambar</span>
-                  </span>
-                </button>
+            <!-- Right: Interactive 3-Tab XAI Inspector -->
+            <div class="m3-card m3-card--elevated">
+              <div class="m3-segmented" role="tablist" aria-label="Mode inspeksi daun">
+                <button id="tab-btn-1" type="button" class="m3-segmented__btn is-active" aria-pressed="true" onclick="switchTab(1)">Daftar Daun</button>
+                <button id="tab-btn-2" type="button" class="m3-segmented__btn" aria-pressed="false" onclick="switchTab(2)">Perbaikan IACE</button>
+                <button id="tab-btn-3" type="button" class="m3-segmented__btn" aria-pressed="false" onclick="switchTab(3)">Grad-CAM</button>
               </div>
 
-              <!-- Tab 1: Daftar Daun -->
-              <div class="tab-pane p-space-md flex flex-col gap-space-sm" id="tab-content-1">
-                <!-- Compact Filters -->
-                <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
-                  <div class="flex items-center gap-1 bg-surface-container p-1 rounded-xl w-full sm:w-auto">
-                    <button id="filter-all" type="button" class="px-2.5 py-1 bg-surface-container-lowest text-on-surface font-label-sm text-label-sm rounded-lg shadow-sm font-semibold">Semua (0)</button>
-                    <button id="filter-review" type="button" class="px-2.5 py-1 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm rounded-lg">Dicek (0)</button>
-                    <button id="filter-accepted" type="button" class="px-2.5 py-1 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm rounded-lg">Meyakinkan (0)</button>
+              <!-- Tab 1: Leaf List & Filters -->
+              <div id="tab-content-1" style="margin-top:16px">
+                <div class="history-toolbar" style="margin-bottom:12px">
+                  <div class="m3-field history-search">
+                    <label for="leafSearchInput" class="sr-only">Cari daun</label>
+                    <div class="m3-field__control">
+                      <span data-icon="search" data-icon-size="sm" class="m3-field__icon"></span>
+                      <input id="leafSearchInput" type="search" class="m3-field__input m3-field__input--leading" style="min-height:40px" placeholder="Cari #daun atau penyakit…">
+                    </div>
                   </div>
-                  <div class="relative w-full sm:w-48">
-                    <input id="leafSearchInput" class="w-full pl-7 pr-2 py-1 text-body-sm font-body-sm bg-surface-container-low rounded-xl outline-none focus:bg-surface-container-lowest" placeholder="Cari nomor daun..." type="text">
-                    <span class="material-symbols-outlined absolute left-1.5 top-1.5 text-on-surface-variant text-[16px]">search</span>
+                  <div class="filter-group" role="group" aria-label="Filter status daun">
+                    <button id="filter-all" type="button" class="m3-chip is-active" aria-pressed="true">Semua</button>
+                    <button id="filter-accepted" type="button" class="m3-chip" aria-pressed="false">Meyakinkan</button>
+                    <button id="filter-review" type="button" class="m3-chip" aria-pressed="false">Dicek</button>
                   </div>
                 </div>
 
-                <!-- Constrained Height Table Container -->
-                <div class="w-full max-h-[380px] overflow-y-auto rounded-xl bg-surface-container-lowest shadow-inner">
-                  <table class="w-full text-left border-collapse">
-                    <thead class="sticky top-0 bg-surface-container-high z-10">
-                      <tr class="font-label-sm text-label-sm text-on-surface-variant">
-                        <th class="py-2 px-3">No</th>
-                        <th class="py-2 px-3">Indikasi Utama</th>
-                        <th class="py-2 px-3">Status Keyakinan</th>
-                        <th class="py-2 px-3 text-right">Aksi</th>
+                <div class="m3-table-wrap">
+                  <table class="m3-table">
+                    <thead>
+                      <tr>
+                        <th>Helai</th>
+                        <th>Diagnosis Awal</th>
+                        <th>Status</th>
+                        <th style="text-align:right">Aksi</th>
                       </tr>
                     </thead>
-                    <tbody id="farmerTableBody" class="font-body-sm text-body-sm divide-y-0">
-                      <!-- Populated dynamically by predict.js -->
-                    </tbody>
+                    <tbody id="farmerTableBody"></tbody>
                   </table>
                 </div>
               </div>
 
-              <!-- Tab 2: Inspeksi Detail (Grad-CAM & IACE) -->
-              <div class="tab-pane hidden p-space-md flex flex-col gap-space-sm" id="tab-content-2">
-                <div class="flex items-center justify-between bg-surface-container p-space-sm rounded-xl">
-                  <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-primary text-[20px]">tune</span>
-                    <div>
-                      <span id="tab2-heading" class="font-headline-sm text-headline-sm text-on-surface block">Modul Perbaikan Citra IACE</span>
-                      <span id="tab2-subheading" class="font-label-sm text-label-sm text-on-surface-variant">Image Adaptation & Contrast Enhancement (Daun #1)</span>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <span id="tab2-contrast-badge" class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold flex items-center gap-1">
-                      <span class="material-symbols-outlined text-[14px]">trending_up</span>
-                      Kontras Ditingkatkan +28%
-                    </span>
-                  </div>
-                </div>
-
-                <!-- 2 Comparative Cards: Side-by-Side (Sebelum vs Sesudah) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
-                  <!-- Card 1: Original -->
-                  <div class="flex flex-col gap-1.5">
-                    <div class="flex items-center justify-between px-1">
-                      <span class="font-label-sm text-label-sm text-on-surface font-semibold flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-outline"></span>
-                        1. Potongan Daun Asli (Original)
-                      </span>
-                      <span class="font-label-sm text-label-sm text-on-surface-variant">Input Model</span>
-                    </div>
-                    <div class="relative aspect-square rounded-xl overflow-hidden bg-surface-container-low shadow-inner border border-outline-variant/30 group">
-                      <img id="tab2-crop-img" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" alt="Foto Asli Daun">
-                      <div class="absolute bottom-2 left-2 px-2 py-0.5 bg-inverse-surface/80 text-inverse-on-surface backdrop-blur-sm font-label-sm text-[11px] rounded-md shadow">
-                        Sebelum IACE
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Card 2: IACE Optimal -->
-                  <div class="flex flex-col gap-1.5">
-                    <div class="flex items-center justify-between px-1">
-                      <span class="font-label-sm text-label-sm text-primary font-semibold flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-primary"></span>
-                        2. Perbaikan Citra (IACE)
-                      </span>
-                      <span class="font-label-sm text-label-sm text-primary font-medium">Optimal</span>
-                    </div>
-                    <div class="relative aspect-square rounded-xl overflow-hidden bg-surface-container-low shadow-inner border border-primary/30 group">
-                      <img id="tab2-iace-img" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" alt="IACE Optimal">
-                      <div class="absolute bottom-2 right-2 px-2 py-0.5 bg-primary text-on-primary font-label-sm text-[11px] font-semibold rounded-md shadow flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[13px]">auto_fix_high</span>
-                        Sesudah IACE
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Metrics Strip -->
-                <div class="flex flex-col items-center justify-center p-space-sm bg-surface-container-low rounded-xl text-center border border-outline-variant/20">
+              <!-- Tab 2: IACE Enhancement -->
+              <div id="tab-content-2" class="hidden" style="margin-top:16px">
+                <div class="panel-head" style="margin-bottom:6px">
                   <div>
-                    <span class="text-on-surface-variant font-label-sm text-label-sm block">Nilai Gamma (γ)</span>
-                    <span id="tab2-gamma-value" class="font-headline-sm text-headline-sm text-primary font-bold">0.85</span>
+                    <h3 id="tab2-heading" class="t-title-lg">Modul Perbaikan Citra IACE</h3>
+                    <p id="tab2-subheading" class="t-body-sm text-muted">Perbandingan potongan asli dan hasil peningkatan kontras adaptif.</p>
+                  </div>
+                  <span id="tab2-contrast-badge" class="status-pill status-pill--verified">Kontras Ditingkatkan</span>
+                </div>
+
+                <div class="xai-compare-grid">
+                  <div class="xai-img-box">
+                    <span class="t-label-md text-muted">Potongan Asli (Crop)</span>
+                    <div class="xai-img-frame"><img id="tab2-crop-img" alt="Potongan asli helai daun"></div>
+                  </div>
+                  <div class="xai-img-box">
+                    <span class="t-label-md text-muted">IACE Enhanced</span>
+                    <div class="xai-img-frame"><img id="tab2-iace-img" alt="Hasil perbaikan kontras IACE"></div>
                   </div>
                 </div>
 
-                <!-- Action to Switch to Tab 3 -->
-                <div class="flex items-center justify-end pt-1">
-                  <button type="button" class="px-space-md py-1.5 rounded-xl bg-primary text-on-primary font-label-sm text-label-sm flex items-center gap-1 shadow-sm hover:opacity-90 transition-opacity" onclick="switchTab(3)">
-                    <span>Lanjut ke Grad-Cam</span>
-                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                  </button>
+                <div class="metrics-row">
+                  <div>
+                    <div class="t-label-sm text-muted">Adaptive Gamma (γ)</div>
+                    <div id="tab2-gamma-value" class="t-title-lg t-metric tabular mono">—</div>
+                  </div>
+                  <div>
+                    <div class="t-label-sm text-muted">Entropi Citra</div>
+                    <div id="tab2-entropy-value" class="t-title-lg t-metric tabular mono">—</div>
+                  </div>
                 </div>
               </div>
 
-              <!-- Tab 3: Pipeline AI & Peneliti -->
-              <div class="tab-pane hidden p-space-md flex flex-col gap-space-sm" id="tab-content-3">
-                <div class="flex items-center justify-between bg-surface-container p-space-sm rounded-xl">
-                  <div class="flex items-center gap-2">
-                    <span id="tab3-dot" class="w-2.5 h-2.5 rounded-full bg-primary"></span>
-                    <span id="tab3-heading" class="font-headline-sm text-headline-sm text-on-surface">Inspeksi Grad-CAM — Bagian Daun #1</span>
+              <!-- Tab 3: Grad-CAM XAI -->
+              <div id="tab-content-3" class="hidden" style="margin-top:16px">
+                <div class="panel-head" style="margin-bottom:6px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span id="tab3-dot" class="status-dot status-dot--verified"></span>
+                    <h3 id="tab3-heading" class="t-title-lg">Inspeksi Grad-CAM</h3>
                   </div>
-                  <span id="tab3-status-badge" class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">Meyakinkan</span>
+                  <span id="tab3-status-badge" class="status-pill status-pill--verified">Meyakinkan</span>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
-                  <div class="flex flex-col gap-1">
-                    <span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Input Setelah IACE (Enhanced)</span>
-                    <div class="relative aspect-[4/3] rounded-xl overflow-hidden bg-surface-container-low shadow-inner">
-                      <img id="tab3-input-img" class="w-full h-full object-cover" alt="Enhanced leaf input">
-                      <span class="absolute bottom-1 left-1 px-1.5 py-0.5 bg-primary/80 text-on-primary font-label-sm text-label-sm rounded">IACE Enhanced</span>
-                    </div>
+                <div class="xai-compare-grid">
+                  <div class="xai-img-box">
+                    <span class="t-label-md text-muted">Input Model (IACE)</span>
+                    <div class="xai-img-frame"><img id="tab3-input-img" alt="Input IACE untuk Grad-CAM"></div>
                   </div>
-                  <div class="flex flex-col gap-1">
-                    <span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Aktivasi Grad-CAM (ResNet9)</span>
-                    <div class="relative aspect-[4/3] rounded-xl overflow-hidden bg-surface-container-low shadow-inner flex items-center justify-center">
-                      <img id="tab3-gradcam-img" class="w-full h-full object-cover mix-blend-multiply opacity-90" alt="Grad-CAM Heatmap">
-                      
-                      <!-- Placeholder if Grad-CAM not yet loaded -->
-                      <div id="tab3-gradcam-placeholder" class="hidden absolute inset-0 bg-surface-container-low flex flex-col items-center justify-center p-4 text-center">
-                        <span class="material-symbols-outlined text-[36px] text-primary mb-1">biotech</span>
-                        <span class="font-label-sm text-label-sm text-on-surface font-semibold mb-2">Visualisasi Grad-CAM Siap</span>
-                        <button id="tab3-btn-fetch" type="button" class="px-3 py-1.5 bg-primary text-on-primary rounded-xl font-label-sm text-label-sm flex items-center gap-1.5 shadow-sm hover:opacity-90">
-                          <span id="tab3-spin" class="hidden material-symbols-outlined text-[16px] animate-spin">progress_activity</span>
-                          <span>Hasilkan Heatmap Grad-CAM</span>
-                        </button>
+                  <div class="xai-img-box">
+                    <span class="t-label-md text-muted">Peta Atensi Grad-CAM</span>
+                    <div class="xai-img-frame">
+                      <img id="tab3-gradcam-img" class="hidden" alt="Overlay Grad-CAM">
+                      <div id="tab3-gradcam-placeholder" class="empty-state" style="padding:16px">
+                        <span class="t-body-sm text-muted">Heatmap belum dimuat untuk daun ini.</span>
                       </div>
-
-                      <span class="absolute bottom-1 left-1 px-1.5 py-0.5 bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm rounded">Heatmap Fokus Nekrotik</span>
                     </div>
                   </div>
                 </div>
 
-                <!-- Technical Details -->
-                <div id="tab3-tech-details" class="p-space-sm bg-surface-container-lowest rounded-xl border border-outline-variant/60 font-label-sm text-label-sm text-on-surface-variant space-y-1">
-                  <!-- Filled dynamically -->
+                <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+                  <button id="tab3-btn-fetch" type="button" class="m3-btn m3-btn--tonal m3-btn--sm">
+                    <span id="tab3-spin" class="m3-spinner m3-spinner--sm hidden"></span>
+                    <span data-icon="sparkles" data-icon-size="sm"></span>
+                    Hasilkan Heatmap Grad-CAM
+                  </button>
+                  <span class="t-body-sm text-muted">Warna hangat = fokus atensi jaringan, bukan tingkat kerusakan.</span>
                 </div>
+
+                <p id="tab3-analysis-text" class="t-body-md" style="margin-top:12px"></p>
+                <div id="tab3-tech-details" class="tech-details-grid" style="margin-top:12px"></div>
               </div>
-
             </div>
-          </div>
+          </section>
         </div>
-
-      </div>
+      </main>
     </div>
 
-    <!-- Interactive Photo Guidance Modal -->
-    <div class="fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm hidden flex items-center justify-center p-space-md" id="guidance-modal">
-      <div class="bg-surface-container-lowest max-w-xl w-full rounded-xl shadow-xl p-space-lg flex flex-col gap-space-md animate-in fade-in zoom-in-95 duration-150">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-primary text-[24px]">photo_camera</span>
-            <span class="font-headline-md text-headline-md text-on-surface">Panduan Pengambilan Foto Optimal</span>
-          </div>
-          <button type="button" class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container" id="close-guidance-btn">
-            <span class="material-symbols-outlined text-[20px]">close</span>
-          </button>
-        </div>
-        <div class="space-y-space-sm font-body-sm text-body-sm text-on-surface">
-          <div class="p-space-sm bg-surface-container-low rounded-xl flex items-start gap-2.5">
-            <span class="material-symbols-outlined text-primary text-[20px] shrink-0">wb_sunny</span>
-            <div>
-              <span class="font-semibold block text-on-surface">Cahaya Cukup & Merata</span>
-              <span class="text-on-surface-variant">Ambil foto di bawah pencahayaan alami pagi atau sore. Hindari bayangan keras daun lain atau lampu flash tajam yang memantul.</span>
-            </div>
-          </div>
-          <div class="p-space-sm bg-surface-container-low rounded-xl flex items-start gap-2.5">
-            <span class="material-symbols-outlined text-primary text-[20px] shrink-0">center_focus_strong</span>
-            <div>
-              <span class="font-semibold block text-on-surface">Jarak Fokus 20 - 35 cm</span>
-              <span class="text-on-surface-variant">Arahkan kamera sehingga helai daun atau kanopi memenuhi mayoritas bidang foto. Pastikan urat daun dan bercak lesi fokus tajam.</span>
-            </div>
-          </div>
-          <div class="p-space-sm bg-surface-container-low rounded-xl flex items-start gap-2.5">
-            <span class="material-symbols-outlined text-secondary text-[20px] shrink-0">cleaning_services</span>
-            <div>
-              <span class="font-semibold block text-on-surface">Permukaan Daun Bersih</span>
-              <span class="text-on-surface-variant">Bersihkan percikan tanah kering atau sisa pupuk semprot yang bisa disalahartikan sebagai bercak penyakit tanaman.</span>
-            </div>
-          </div>
-        </div>
-        <div class="flex justify-end pt-2">
-          <button type="button" class="px-space-lg py-2 rounded-xl bg-primary text-on-primary font-label-md text-label-md hover:opacity-90 shadow-sm transition-opacity" id="ok-guidance-btn">
-            Saya Mengerti
-          </button>
-        </div>
-      </div>
-    </div>
-  </main>
+    <!-- Mobile Bottom Navigation Bar (< 840px) -->
+    <nav class="m3-bottom-nav" aria-label="Navigasi ponsel">
+      <a class="m3-nav-item" href="index.html" aria-current="page">
+        <span class="m3-nav-item__indicator"><span data-icon="scan"></span></span>
+        <span>Periksa</span>
+      </a>
+      <a class="m3-nav-item" href="history.html">
+        <span class="m3-nav-item__indicator"><span data-icon="history"></span></span>
+        <span>Riwayat</span>
+      </a>
+      <button type="button" class="m3-nav-item" data-open-guidance>
+        <span class="m3-nav-item__indicator"><span data-icon="help"></span></span>
+        <span>Panduan</span>
+      </button>
+      <button type="button" class="m3-nav-item" data-logout-trigger>
+        <span class="m3-nav-item__indicator"><span data-icon="logout"></span></span>
+        <span>Keluar</span>
+      </button>
+    </nav>
+  </div>
 
-  <!-- Modern Clean Footer -->
-  <footer class="w-full bg-surface-container-low py-space-lg border-t border-outline-variant/40 mt-space-xl">
-    <div class="w-full max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop flex flex-col sm:flex-row items-center justify-between gap-space-md text-center sm:text-left">
-      <div class="flex items-center gap-space-sm">
-        <span class="font-label-md text-label-md text-on-surface-variant">© 2026 SomaT - Solusi Tomat Sehat</span>
-      </div>
+  <!-- Native M3 Photo Guidance Dialog -->
+  <dialog id="guidance-modal" class="m3-dialog" aria-labelledby="guidanceDialogTitle">
+    <div class="m3-dialog__header">
+      <h2 id="guidanceDialogTitle" class="t-headline-sm">Panduan Foto &amp; Membaca Hasil</h2>
+      <button id="close-guidance-btn" type="button" class="m3-icon-btn" aria-label="Tutup panduan">
+        <span data-icon="close"></span>
+      </button>
     </div>
-  </footer>
+    <div class="m3-dialog__body">
+      <p><strong>1. Pengambilan Foto:</strong> Potret daun tomat dari jarak 20–30 cm dengan fokus tajam dan cahaya alami merata agar bercak terlihat jelas.</p>
+      <p><strong>2. Perbaikan IACE:</strong> Memperjelas kontras dan pencahayaan potongan daun sebelum diklasifikasikan oleh ResNet9.</p>
+      <p><strong>3. Peta Grad-CAM:</strong> Menunjukkan area piksel yang paling memengaruhi prediksi AI. Warna hangat menunjukkan pusat perhatian model, bukan tingkat keparahan penyakit.</p>
+      <p><strong>4. Status Reliabilitas:</strong> <em>Meyakinkan</em> berarti hasil deteksi dan klasifikasi selaras; <em>Perlu Dicek</em> berarti gejala perlu dikonfirmasi langsung di kebun.</p>
+    </div>
+    <div class="m3-dialog__footer">
+      <button id="ok-guidance-btn" type="button" class="m3-btn m3-btn--filled">Mengerti</button>
+    </div>
+  </dialog>
 
-  <!-- Application Scripts -->
-  <script src="js/config.js?v=2.0"></script>
-  <script src="js/auth.js?v=2.0"></script>
-  <script src="js/predict.js?v=2.0"></script>
+  <script src="js/config.js"></script>
+  <script src="js/predict.js"></script>
 </body>
 </html>

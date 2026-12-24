@@ -1,6 +1,6 @@
 /**
- * SomaT - Modern Detail Controller
- * Renders historical inspection with the exact same rich Bento & 3-Tabbed Workspace as index.html.
+ * SomaT - Detail Controller (Material Design 3)
+ * Renders historical inspection with the same Bento & 3-Tabbed Workspace as index.html.
  */
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const userNameSpan = document.getElementById('userName');
     const user = Auth.getUser();
     if (userNameSpan && user) {
-        userNameSpan.innerText = user.name || 'Petani Hebat';
+        userNameSpan.textContent = user.name || 'Petani Hebat';
     }
 
     const logoutBtn = document.getElementById('logoutBtn');
@@ -21,20 +21,30 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // Modal Guidance
+    // Native M3 Guidance Dialog
     const guidanceBtn = document.getElementById('guidance-btn');
     const guidanceModal = document.getElementById('guidance-modal');
     const closeGuidanceBtn = document.getElementById('close-guidance-btn');
     const okGuidanceBtn = document.getElementById('ok-guidance-btn');
-
-    if (guidanceBtn && guidanceModal) {
-        guidanceBtn.addEventListener('click', () => guidanceModal.classList.remove('hidden'));
+    const extraGuideTriggers = Array.from(document.querySelectorAll('[data-open-guidance]'));
+    if (window.SomatDialog && guidanceModal) {
+        window.SomatDialog.bind(
+            guidanceModal,
+            [guidanceBtn, ...extraGuideTriggers],
+            [closeGuidanceBtn, okGuidanceBtn]
+        );
     }
-    const hideGuidance = () => { if (guidanceModal) guidanceModal.classList.add('hidden'); };
-    if (closeGuidanceBtn) closeGuidanceBtn.addEventListener('click', hideGuidance);
-    if (okGuidanceBtn) okGuidanceBtn.addEventListener('click', hideGuidance);
 
-    // DOM Elements - Status & Header
+    // Zoom overview button
+    const zoomOverviewBtn = document.getElementById('zoom-overview-btn');
+    const overviewImage = document.getElementById('overviewImage');
+    if (zoomOverviewBtn && overviewImage) {
+        zoomOverviewBtn.addEventListener('click', () => {
+            if (overviewImage.src) window.open(overviewImage.src, '_blank', 'noopener');
+        });
+    }
+
+    // Status & Header Elements
     const statusBadgeText = document.getElementById('status-badge-text');
     const recordMetaText = document.getElementById('recordMetaText');
     const errorState = document.getElementById('errorState');
@@ -59,10 +69,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Map & Chips
     const toggleBboxes = document.getElementById('toggle-bboxes');
     const bboxContainer = document.getElementById('bbox-container');
-    const overviewImage = document.getElementById('overviewImage');
     const legendAccepted = document.getElementById('legend-accepted');
     const legendReview = document.getElementById('legend-review');
-    const legendLow = document.getElementById('legend-low');
     const chipsTitle = document.getElementById('chips-title');
     const leafChipScroller = document.getElementById('leaf-chip-scroller');
 
@@ -78,7 +86,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const tab2Subheading = document.getElementById('tab2-subheading');
     const tab2ContrastBadge = document.getElementById('tab2-contrast-badge');
     const tab2CropImg = document.getElementById('tab2-crop-img');
-    const tab2ClaheImg = document.getElementById('tab2-clahe-img');
     const tab2IaceImg = document.getElementById('tab2-iace-img');
     const tab2GammaValue = document.getElementById('tab2-gamma-value');
     const tab2EntropyValue = document.getElementById('tab2-entropy-value');
@@ -102,50 +109,64 @@ document.addEventListener('DOMContentLoaded', async () => {
     let originalImageWidth = 0;
     let originalImageHeight = 0;
 
-    // Friendly mappings
+    function showError(message) {
+        if (!errorState) return;
+        errorState.className = 'm3-banner m3-banner--error';
+        errorState.replaceChildren();
+        if (window.SomatIcons) errorState.appendChild(window.SomatIcons.create('alert', 'm3-icon--sm'));
+        const span = document.createElement('span');
+        span.textContent = message;
+        errorState.appendChild(span);
+    }
+
+    function getRawConfidence(r) {
+        const val = r?.resnet_confidence ?? r?.resnet_prob ?? r?.resnet_conf ?? null;
+        return typeof val === 'number' && !Number.isNaN(val) ? val : null;
+    }
+
+    function formatConfidencePct(val) {
+        if (val === null) return '—';
+        return `${Math.round(val <= 1 ? val * 100 : val)}%`;
+    }
+
+    function getRawYoloConf(r) {
+        const val = r?.yolo_confidence ?? r?.yolo_conf ?? null;
+        return typeof val === 'number' && !Number.isNaN(val) ? val : null;
+    }
+
     function friendlyDiseaseName(name) {
-        if (!name || name === 'UNKNOWN' || name === 'Unknown') return "Tidak Dikenali Model";
+        if (!name || name === 'UNKNOWN' || name === 'Unknown') return 'Tidak Dikenali Model';
         const s = String(name).toLowerCase();
-        if (s.includes('unknown') || s.includes('tidak dikenali')) return "Tidak Dikenali Model";
-        if (s.includes('early') || s.includes('alternaria') || s.includes('bercak kering')) return "Early Blight";
-        if (s.includes('late') || s.includes('phytophthora') || s.includes('busuk daun') || s.includes('hawar')) return "Late Blight";
-        if (s.includes('mold') || s.includes('passalora') || s.includes('kapang daun') || s.includes('beludru')) return "Leaf Mold";
-        if (s.includes('bacterial') || s.includes('xanthomonas') || s.includes('bercak bakteri') || s.includes('kudis')) return "Bacterial Spot";
-        if (s.includes('healthy') || s.includes('sehat')) return "Healthy";
+        if (s.includes('unknown') || s.includes('tidak dikenali')) return 'Tidak Dikenali Model';
+        if (s.includes('early') || s.includes('alternaria') || s.includes('bercak kering')) return 'Early Blight';
+        if (s.includes('late') || s.includes('phytophthora') || s.includes('busuk daun') || s.includes('hawar')) return 'Late Blight';
+        if (s.includes('mold') || s.includes('passalora') || s.includes('kapang daun') || s.includes('beludru')) return 'Leaf Mold';
+        if (s.includes('bacterial') || s.includes('xanthomonas') || s.includes('bercak bakteri') || s.includes('kudis')) return 'Bacterial Spot';
+        if (s.includes('healthy') || s.includes('sehat')) return 'Healthy';
         return name;
     }
 
     function scientificDiseaseName(name) {
-        if (!name || name === 'UNKNOWN' || name === 'Unknown') return "(Foto Buram / Di Luar Distribusi)";
+        if (!name || name === 'UNKNOWN' || name === 'Unknown') return '(Foto Buram / Di Luar Distribusi)';
         const s = String(name).toLowerCase();
-        if (s.includes('unknown') || s.includes('tidak dikenali')) return "(Foto Buram / Di Luar Distribusi)";
-        if (s.includes('early') || s.includes('alternaria') || s.includes('bercak kering')) {
-            return "(Bercak Kering / Alternaria solani)";
-        }
-        if (s.includes('late') || s.includes('phytophthora') || s.includes('busuk daun') || s.includes('hawar')) {
-            return "(Busuk Daun / Hawar Daun / Phytophthora infestans)";
-        }
-        if (s.includes('mold') || s.includes('passalora') || s.includes('kapang daun') || s.includes('beludru')) {
-            return "(Kapang Daun / Jamur Beludru / Passalora fulva)";
-        }
-        if (s.includes('bacterial') || s.includes('xanthomonas') || s.includes('bercak bakteri') || s.includes('kudis')) {
-            return "(Bercak Bakteri / Kudis Bakteri / Xanthomonas spp.)";
-        }
-        if (s.includes('healthy') || s.includes('sehat')) {
-            return "(Sehat / Bebas Gejala Penyakit)";
-        }
-        return "";
+        if (s.includes('unknown') || s.includes('tidak dikenali')) return '(Foto Buram / Di Luar Distribusi)';
+        if (s.includes('early') || s.includes('alternaria') || s.includes('bercak kering')) return '(Bercak Kering / Alternaria solani)';
+        if (s.includes('late') || s.includes('phytophthora') || s.includes('busuk daun') || s.includes('hawar')) return '(Busuk Daun / Hawar Daun / Phytophthora infestans)';
+        if (s.includes('mold') || s.includes('passalora') || s.includes('kapang daun') || s.includes('beludru')) return '(Kapang Daun / Jamur Beludru / Passalora fulva)';
+        if (s.includes('bacterial') || s.includes('xanthomonas') || s.includes('bercak bakteri') || s.includes('kudis')) return '(Bercak Bakteri / Kudis Bakteri / Xanthomonas spp.)';
+        if (s.includes('healthy') || s.includes('sehat')) return '(Sehat / Bebas Gejala Penyakit)';
+        return '';
     }
 
     function shortIndonesianName(name) {
-        if (!name || name === 'UNKNOWN' || name === 'Unknown') return "Tidak Dikenali Model";
+        if (!name || name === 'UNKNOWN' || name === 'Unknown') return 'Tidak Dikenali Model';
         const s = String(name).toLowerCase();
-        if (s.includes('unknown') || s.includes('tidak dikenali')) return "Tidak Dikenali Model";
-        if (s.includes('early') || s.includes('alternaria') || s.includes('bercak kering')) return "Bercak Kering";
-        if (s.includes('late') || s.includes('phytophthora') || s.includes('busuk daun') || s.includes('hawar')) return "Busuk Daun / Hawar Daun";
-        if (s.includes('mold') || s.includes('passalora') || s.includes('kapang daun') || s.includes('beludru')) return "Kapang Daun";
-        if (s.includes('bacterial') || s.includes('xanthomonas') || s.includes('bercak bakteri') || s.includes('kudis')) return "Bercak Bakteri";
-        if (s.includes('healthy') || s.includes('sehat')) return "Sehat";
+        if (s.includes('unknown') || s.includes('tidak dikenali')) return 'Tidak Dikenali Model';
+        if (s.includes('early') || s.includes('alternaria') || s.includes('bercak kering')) return 'Bercak Kering';
+        if (s.includes('late') || s.includes('phytophthora') || s.includes('busuk daun') || s.includes('hawar')) return 'Busuk Daun / Hawar Daun';
+        if (s.includes('mold') || s.includes('passalora') || s.includes('kapang daun') || s.includes('beludru')) return 'Kapang Daun';
+        if (s.includes('bacterial') || s.includes('xanthomonas') || s.includes('bercak bakteri') || s.includes('kudis')) return 'Bercak Bakteri';
+        if (s.includes('healthy') || s.includes('sehat')) return 'Sehat';
         return name;
     }
 
@@ -153,23 +174,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         return r && (r.status === 'SUPPORTED_AGREEMENT' || r.pipeline_status === 'SUPPORTED_AGREEMENT');
     }
 
-    // =================================================================
-    // TAB NAVIGATION
-    // =================================================================
-
     function switchTab(index) {
-        [1, 2, 3].forEach(i => {
+        [1, 2, 3].forEach((i) => {
             const btn = document.getElementById(`tab-btn-${i}`);
             const pane = document.getElementById(`tab-content-${i}`);
             if (!btn || !pane) return;
-
-            if (i === index) {
-                btn.className = 'workspace-tab flex-1 py-2 px-space-xs rounded-xl font-label-md text-label-md text-center bg-surface-container-lowest text-primary shadow-sm font-semibold transition-all';
-                pane.classList.remove('hidden');
-            } else {
-                btn.className = 'workspace-tab flex-1 py-2 px-space-xs rounded-xl font-label-md text-label-md text-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all';
-                pane.classList.add('hidden');
-            }
+            const active = i === index;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', String(active));
+            pane.classList.toggle('hidden', !active);
         });
     }
     window.switchTab = switchTab;
@@ -182,16 +195,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     const historyId = urlParams.get('id') || urlParams.get('history_id');
 
     if (!historyId) {
-        if (errorState) {
-            errorState.classList.remove('hidden');
-            errorState.innerHTML = `<span class="material-symbols-outlined text-[20px]">error</span><span>ID riwayat tidak ditemukan pada URL. Silakan kembali ke halaman riwayat.</span>`;
-        }
+        showError('ID riwayat tidak ditemukan pada URL. Silakan kembali ke halaman riwayat.');
         return;
     }
 
     try {
         const token = Auth.getToken();
-        if (!token) throw new Error('Sesi Anda telah berakhir. Silakan login kembali.');
+        if (!token) throw new Error('Sesi Anda telah berakhir. Silakan masuk kembali.');
 
         const res = await fetch(`${CONFIG.API_BASE_URL}/history/${historyId}`, {
             headers: { 'Authorization': `Bearer ${token}` }
@@ -199,14 +209,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const text = await res.text();
         let data = {};
-        try { data = JSON.parse(text); } catch (_) { throw new Error('Respon server bukan format JSON valid'); }
+        try { data = JSON.parse(text); } catch (_) { throw new Error('Respon server bukan format JSON valid.'); }
 
-        if (!res.ok) throw new Error(data.message || 'Gagal memuat rincian riwayat diagnosa.');
+        if (!res.ok) throw new Error(data.message || 'Gagal memuat rincian riwayat diagnosis.');
 
         const record = data.data;
         const detail = record.detail || {};
 
-        // Merge record attributes into currentResult
         currentResult = {
             history_id: record.id,
             image_url: record.image_path,
@@ -223,191 +232,171 @@ document.addEventListener('DOMContentLoaded', async () => {
         };
 
         renderCompleteDashboard(currentResult);
-
     } catch (err) {
         console.error('Error load detail:', err);
-        if (errorState) {
-            errorState.classList.remove('hidden');
-            errorState.innerHTML = `<span class="material-symbols-outlined text-[20px]">error</span><span>${err.message}</span>`;
-        }
+        showError(err.message || 'Gagal memuat rincian riwayat.');
     }
 
     // =================================================================
-    // RENDER ENGINE (Identical to index.html results)
+    // RENDER ENGINE
     // =================================================================
+
+    function setActionSteps(items, accentClass = 'text-primary') {
+        if (!actionSteps) return;
+        actionSteps.replaceChildren();
+        items.forEach((stepText, idx) => {
+            const li = document.createElement('li');
+            const num = document.createElement('span');
+            num.className = `t-label-md ${accentClass}`;
+            num.textContent = `${idx + 1}.`;
+            const body = document.createElement('span');
+            body.textContent = stepText;
+            li.append(num, body);
+            actionSteps.appendChild(li);
+        });
+    }
 
     function renderCompleteDashboard(result) {
         if (!result) return;
+        if (resultsArea) resultsArea.classList.remove('hidden');
 
         const regions = result.regions || [];
         const numRegions = result.num_regions || regions.length;
-        const acceptedCount = result.accepted_count !== undefined 
-            ? result.accepted_count 
+        const acceptedCount = result.accepted_count !== undefined
+            ? result.accepted_count
             : regions.filter(isRegionAccepted).length;
-        const reviewCount = result.review_count !== undefined 
-            ? result.review_count 
+        const reviewCount = result.review_count !== undefined
+            ? result.review_count
             : (numRegions - acceptedCount);
 
-        // Date and inference info
         const dt = new Date(result.created_at || Date.now());
         const dateStr = dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-        const timeStr = dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
-        const infSec = result.inference_time ? `${result.inference_time.toFixed(2)} detik` : '-';
+        const timeStr = dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
+        const infSec = result.inference_time ? `${result.inference_time.toFixed(2)} detik` : '—';
 
         if (statusBadgeText) {
-            statusBadgeText.innerText = numRegions > 0 
-                ? `ID #${result.history_id} • ${numRegions} Bagian Dianalisis` 
-                : `ID #${result.history_id} • Analisis Kanopi`;
+            statusBadgeText.className = 'status-pill status-pill--verified';
+            statusBadgeText.textContent = numRegions > 0
+                ? `ID #${result.history_id} · ${numRegions} Daun`
+                : `ID #${result.history_id} · Kanopi`;
         }
 
         if (recordMetaText) {
-            recordMetaText.innerText = `Pemeriksaan #${result.history_id} • Tanggal: ${dateStr}, ${timeStr} • Waktu Inferensi: ${infSec}`;
+            recordMetaText.textContent = `Pemeriksaan #${result.history_id} · ${dateStr}, ${timeStr} · Inferensi ${infSec}`;
         }
-        // 2. Primary Indication Bento (Zero-Lesion Canopy Gating)
-        const isNonPlant = result.overall_status === 'REJECTED_NON_PLANT';
 
+        const isNonPlant = result.overall_status === 'REJECTED_NON_PLANT';
         let dominantDiag = null;
         let indTitle = '';
         let indSci = '';
 
         if (isNonPlant) {
-            // 1. Objek bukan daun tanaman (Prabowo, kantor, perabot, logo)
             indTitle = 'Tidak Dikenali Model';
             indSci = '(Bukan Daun Tanaman Tomat)';
         } else if (acceptedCount > 0 && result.final_diagnosis) {
-            // 2. Ada lesi bercak yang terbukti sah oleh ResNet & DeepKNN
             dominantDiag = result.final_diagnosis;
             indTitle = friendlyDiseaseName(dominantDiag);
             indSci = scientificDiseaseName(dominantDiag);
         } else if (numRegions === 0) {
-            // 3. Daun/kanopi sehat murni tanpa lesi (NO_BOX)
             dominantDiag = 'Healthy';
             indTitle = 'Healthy';
             indSci = '(Diagnosis Awal: Sehat / Bebas Gejala Penyakit)';
         } else {
-            // 4. Ada kotak lesi terdeteksi tetapi belum mencapai ambang verifikasi sah (Perlu Dicek)
             dominantDiag = 'Review';
             indTitle = 'Perlu Pemeriksaan Lapangan';
-            indSci = `(Terdeteksi Gejala Mencurigakan • 0/${numRegions} Daun Terverifikasi)`;
+            indSci = `(Terdeteksi Gejala Mencurigakan · 0/${numRegions} Daun Terverifikasi)`;
         }
 
-        if (mainDiagnosisTitle) mainDiagnosisTitle.innerText = indTitle;
-        if (mainDiagnosisScientific) mainDiagnosisScientific.innerText = indSci;
+        if (mainDiagnosisTitle) mainDiagnosisTitle.textContent = indTitle;
+        if (mainDiagnosisScientific) mainDiagnosisScientific.textContent = indSci;
 
         if (mainDiagnosisSignificance) {
-            if (isNonPlant) {
-                mainDiagnosisSignificance.innerText = 'Objek Non-Tanaman';
-            } else if (numRegions === 0) {
-                mainDiagnosisSignificance.innerText = 'Analisis Kanopi Penuh';
-            } else {
-                mainDiagnosisSignificance.innerText = `${acceptedCount} / ${numRegions} Daun`;
-            }
+            if (isNonPlant) mainDiagnosisSignificance.textContent = 'Objek Non-Tanaman';
+            else if (numRegions === 0) mainDiagnosisSignificance.textContent = 'Analisis Kanopi Penuh';
+            else mainDiagnosisSignificance.textContent = `${acceptedCount} / ${numRegions} Daun`;
         }
 
         if (mainDiagnosisBadge) {
-            if (isNonPlant) {
-                mainDiagnosisBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm';
-            } else if (acceptedCount > 0 || numRegions === 0) {
-                mainDiagnosisBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm';
-            } else {
-                mainDiagnosisBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold';
-            }
+            if (isNonPlant) mainDiagnosisBadge.className = 'status-pill status-pill--low';
+            else if (acceptedCount > 0 || numRegions === 0) mainDiagnosisBadge.className = 'status-pill status-pill--verified';
+            else mainDiagnosisBadge.className = 'status-pill status-pill--review';
         }
 
         if (mainDiagnosisBadgeText) {
-            if (isNonPlant) {
-                mainDiagnosisBadgeText.innerText = 'Bukan Daun Tomat';
-            } else if (acceptedCount > 0 && result.final_diagnosis) {
-                mainDiagnosisBadgeText.innerText = 'Diagnosis Awal Terverifikasi';
-            } else if (numRegions === 0) {
-                mainDiagnosisBadgeText.innerText = 'Diagnosis Awal Terverifikasi';
-            } else {
-                mainDiagnosisBadgeText.innerText = 'Diagnosis Awal: Perlu Dicek';
-            }
+            if (isNonPlant) mainDiagnosisBadgeText.textContent = 'Bukan Daun Tomat';
+            else if (acceptedCount > 0 || numRegions === 0) mainDiagnosisBadgeText.textContent = 'Diagnosis Awal Terverifikasi';
+            else mainDiagnosisBadgeText.textContent = 'Diagnosis Awal: Perlu Dicek';
         }
 
-        // 3. Arti Diagnosa & Rekomendasi
         if (whatMeansText) {
             if (isNonPlant) {
-                whatMeansText.innerText = 'Foto tidak teridentifikasi sebagai daun tanaman tomat (proporsi warna hijau klorofil alami tidak terdeteksi).';
+                whatMeansText.textContent = 'Foto tidak teridentifikasi sebagai daun tanaman tomat.';
             } else if (dominantDiag === 'Healthy') {
-                whatMeansText.innerText = 'Pola pada daun konsisten dengan jaringan daun tomat yang sehat, berklorofil baik, dan bebas dari bercak lesi penyakit.';
+                whatMeansText.textContent = 'Pola daun konsisten dengan jaringan daun tomat sehat tanpa bercak lesi penyakit.';
             } else if (dominantDiag === 'Review') {
-                whatMeansText.innerText = 'Sistem mendeteksi adanya anomali atau pola bercak pada helai daun, namun tingkat keyakinan model belum mencapai ambang batas verifikasi otomatis. Diperlukan konfirmasi langsung di kebun.';
+                whatMeansText.textContent = 'Terdeteksi anomali pada helai daun, namun keyakinan model belum mencapai ambang verifikasi otomatis.';
             } else if (dominantDiag) {
-                whatMeansText.innerText = `Terdeteksi pola bercak nekrotik dan perubahan warna khas ${indTitle}. Disarankan periksa permukaan atas dan bawah helai daun.`;
+                whatMeansText.textContent = `Terdeteksi pola bercak khas ${indTitle}. Periksa permukaan atas dan bawah helai daun sekitar.`;
             } else {
-                whatMeansText.innerText = 'Sistem belum menemukan bukti yang cukup kuat untuk memastikan jenis penyakit pada foto ini.';
+                whatMeansText.textContent = 'Bukti visual belum cukup kuat untuk memastikan jenis penyakit pada foto ini.';
             }
         }
 
         if (whatMeansNoteText) {
-            if (isNonPlant) {
-                whatMeansNoteText.innerText = 'Foto tidak memenuhi syarat daun tomat';
-            } else if (numRegions === 0 || acceptedCount > 0) {
-                whatMeansNoteText.innerText = 'Diagnosis awal terindikasi kuat';
-            } else {
-                whatMeansNoteText.innerText = 'Diperlukan konfirmasi langsung di kebun';
-            }
+            if (isNonPlant) whatMeansNoteText.textContent = 'Foto tidak memenuhi syarat daun tomat';
+            else if (numRegions === 0 || acceptedCount > 0) whatMeansNoteText.textContent = 'Diagnosis awal terindikasi kuat';
+            else whatMeansNoteText.textContent = 'Diperlukan konfirmasi langsung di kebun';
         }
 
-        if (actionSteps) {
-            if (isNonPlant) {
-                actionSteps.innerHTML = `
-                    <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">1.</span><span>Pastikan memotret tanaman tomat asli di kebun.</span></li>
-                    <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">2.</span><span>Ambil foto dari jarak dekat (close-up) dengan pencahayaan cukup.</span></li>
-                    <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">3.</span><span>Hindari memotret objek selain tanaman (manusia, perabot, logo).</span></li>
-                `;
-            } else if (dominantDiag === 'Healthy') {
-                actionSteps.innerHTML = `
-                    <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">1.</span><span>Pertahankan sanitasi dan drainase lahan yang baik.</span></li>
-                    <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">2.</span><span>Lakukan pemantauan berkala tiap 3-5 hari.</span></li>
-                    <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">3.</span><span>Pastikan sirkulasi udara antar bedengan lancar.</span></li>
-                `;
-            } else if (dominantDiag === 'Review') {
-                actionSteps.innerHTML = `
-                    <li class="flex items-start gap-1.5"><span class="font-semibold text-tertiary">1.</span><span>Periksa area daun bertanda kotak oranye secara langsung.</span></li>
-                    <li class="flex items-start gap-1.5"><span class="font-semibold text-tertiary">2.</span><span>Jika ada bercak cokelat/kering atau bintik basah, segera isolasi tanaman.</span></li>
-                    <li class="flex items-start gap-1.5"><span class="font-semibold text-tertiary">3.</span><span>Jika daun tampak hijau bersih normal, pantau berkala 3-5 hari ke depan.</span></li>
-                `;
-            } else {
-                actionSteps.innerHTML = `
-                    <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">1.</span><span>Periksa area daun bertanda kotak hijau/oranye.</span></li>
-                    <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">2.</span><span>Pangkas atau isolasi daun yang mengalami lesi parah.</span></li>
-                    <li class="flex items-start gap-1.5"><span class="font-semibold text-primary">3.</span><span>Konsultasi dengan petugas PPL untuk penanganan fungisida/bakterisida yang tepat.</span></li>
-                `;
-            }
+        if (isNonPlant) {
+            setActionSteps([
+                'Pastikan memotret daun tanaman tomat asli di kebun.',
+                'Ambil foto jarak dekat (20–30 cm) dengan pencahayaan merata.',
+                'Hindari objek selain tanaman di dalam bingkai foto.'
+            ]);
+        } else if (dominantDiag === 'Healthy') {
+            setActionSteps([
+                'Pertahankan sanitasi dan drainase lahan yang baik.',
+                'Lakukan pemantauan berkala setiap 3–5 hari.',
+                'Pastikan sirkulasi udara antar bedengan tetap lancar.'
+            ]);
+        } else if (dominantDiag === 'Review') {
+            setActionSteps([
+                'Periksa helai bertanda kuning secara langsung di lapangan.',
+                'Jika ada bercak cokelat/basah nyata, isolasi daun bergejala.',
+                'Ambil foto ulang lebih dekat bila kondisi cahaya kurang merata.'
+            ], 'text-review');
+        } else {
+            setActionSteps([
+                'Periksa area daun bertanda kotak hijau dan kuning.',
+                'Pangkas atau isolasi daun dengan lesi parah.',
+                'Konsultasikan penanganan dengan petugas PPL setempat.'
+            ]);
         }
 
-        // Donut Chart & Stat
         const total = Math.max(1, numRegions);
-        if (statTotalLabel) statTotalLabel.innerText = `${numRegions} Total`;
-        if (donutTotal) donutTotal.innerText = `${numRegions}`;
-        if (statAcceptedText) statAcceptedText.innerText = `${acceptedCount} Meyakinkan`;
-        if (statReviewText) statReviewText.innerText = `${reviewCount} Perlu Dicek`;
+        if (statTotalLabel) statTotalLabel.textContent = `${numRegions} Total`;
+        if (donutTotal) donutTotal.textContent = `${numRegions}`;
+        if (statAcceptedText) statAcceptedText.textContent = `${acceptedCount} Meyakinkan`;
+        if (statReviewText) statReviewText.textContent = `${reviewCount} Perlu Dicek`;
 
         const circumference = 88;
-        const acceptedPct = acceptedCount / total;
-        const reviewPct = reviewCount / total;
-        const dashAccepted = (acceptedPct * circumference).toFixed(1);
-        const dashReview = (reviewPct * circumference).toFixed(1);
+        const dashAccepted = ((acceptedCount / total) * circumference).toFixed(1);
+        const dashReview = ((reviewCount / total) * circumference).toFixed(1);
 
-        if (donutAccepted) {
-            donutAccepted.setAttribute('stroke-dasharray', `${dashAccepted} ${circumference}`);
-        }
+        if (donutAccepted) donutAccepted.setAttribute('stroke-dasharray', `${dashAccepted} ${circumference}`);
         if (donutReview) {
             donutReview.setAttribute('stroke-dasharray', `${dashReview} ${circumference}`);
             donutReview.setAttribute('stroke-dashoffset', `-${dashAccepted}`);
         }
 
-        // Leaf Map Overview & Legends
-        if (legendAccepted) legendAccepted.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>Meyakinkan (${acceptedCount})`;
-        if (legendReview) legendReview.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container"></span>Perlu Dicek (${reviewCount})`;
+        if (legendAccepted) legendAccepted.innerHTML = `<span class="status-dot status-dot--verified"></span>Meyakinkan (${acceptedCount})`;
+        if (legendReview) legendReview.innerHTML = `<span class="status-dot status-dot--review"></span>Perlu Dicek (${reviewCount})`;
 
         let imageUrl = '';
         if (result.image_url) {
-            imageUrl = result.image_url.startsWith('http') || result.image_url.startsWith('data:') 
-                ? result.image_url 
+            imageUrl = result.image_url.startsWith('http') || result.image_url.startsWith('data:')
+                ? result.image_url
                 : `${CONFIG.BACKEND_URL}${result.image_url}`;
         } else if (result.overview_image) {
             imageUrl = result.overview_image;
@@ -426,43 +415,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         }
 
-        // Quick Region Chips
         renderRegionChips(regions);
-
-        // Table of Leaves (Tab 1)
         renderLeavesTable(regions);
-
-        // Select First Leaf
         selectedRegionIdx = 0;
-        selectLeaf(0);
+        if (regions.length > 0) selectLeaf(0);
     }
-
-    function determineDominantDiagnosis(regions) {
-        if (!regions || regions.length === 0) return 'Healthy';
-        const counts = {};
-        regions.forEach(r => {
-            const diag = r.final_diagnosis || r.resnet_class || r.resnet_label || r.yolo_label;
-            if (diag) counts[diag] = (counts[diag] || 0) + 1;
-        });
-        let maxCount = 0;
-        let dominant = null;
-        for (const [k, v] of Object.entries(counts)) {
-            if (v > maxCount) {
-                maxCount = v;
-                dominant = k;
-            }
-        }
-        return dominant || 'Healthy';
-    }
-
-    // =================================================================
-    // BOUNDING BOXES OVERLAY
-    // =================================================================
 
     function renderBoundingBoxes(regions) {
         if (!bboxContainer) return;
-        bboxContainer.innerHTML = '';
-
+        bboxContainer.replaceChildren();
         if (!regions || regions.length === 0) return;
 
         const imgW = originalImageWidth || (overviewImage && overviewImage.naturalWidth) || 640;
@@ -479,33 +440,28 @@ document.addEventListener('DOMContentLoaded', async () => {
             const heightPct = (((y2 - y1) / imgH) * 100).toFixed(3);
 
             const isAccepted = isRegionAccepted(r);
-            const boxColor = isAccepted ? '#00855d' : '#d97706';
+            const boxColor = isAccepted ? '#166534' : '#b45309';
             const regNum = r.region_id !== undefined ? r.region_id + 1 : idx + 1;
             const shortName = friendlyDiseaseName(r.final_diagnosis || r.resnet_class || r.resnet_label || 'Daun');
-            const conf = r.resnet_confidence || r.resnet_prob || r.resnet_conf || r.yolo_confidence || r.yolo_conf || 0.85;
-            const confPct = Math.round(conf <= 1 ? conf * 100 : conf);
-            const tagLabel = isAccepted 
-                ? `#${regNum} ${shortName} ${confPct}%`
-                : `#${regNum} Perlu Cek • ${shortName} ${confPct}%`;
+            const confRaw = getRawConfidence(r);
+            const confSuffix = confRaw !== null ? ` ${formatConfidencePct(confRaw)}` : '';
+            const tagLabel = isAccepted
+                ? `#${regNum} ${shortName}${confSuffix}`
+                : `#${regNum} Perlu Cek · ${shortName}${confSuffix}`;
 
-            const isTopEdge = parseFloat(topPct) < 4.5;
-            const labelPositionStyle = isTopEdge
-                ? 'top: 0; left: 0; border-radius: 0 0 3px 0;'
-                : 'bottom: 100%; left: -2px; border-radius: 3px 3px 0 0;';
+            const isTopEdge = parseFloat(topPct) < 5;
 
             const boxEl = document.createElement('div');
             boxEl.id = `box-region-${idx}`;
-            boxEl.className = 'leaf-box absolute pointer-events-auto cursor-pointer transition-colors duration-150';
-            boxEl.dataset.regionIndex = idx;
+            boxEl.className = 'leaf-box';
+            boxEl.dataset.regionIndex = String(idx);
             boxEl.dataset.accepted = isAccepted ? 'true' : 'false';
             boxEl.style.left = `${leftPct}%`;
             boxEl.style.top = `${topPct}%`;
             boxEl.style.width = `${widthPct}%`;
             boxEl.style.height = `${heightPct}%`;
-            boxEl.style.boxSizing = 'border-box';
-            boxEl.style.borderRadius = '2px';
             boxEl.style.border = `2px solid ${boxColor}`;
-            boxEl.style.backgroundColor = isAccepted ? 'rgba(0, 133, 93, 0.08)' : 'rgba(217, 119, 6, 0.08)';
+            boxEl.style.backgroundColor = isAccepted ? 'rgba(22, 101, 52, 0.08)' : 'rgba(180, 83, 9, 0.08)';
             boxEl.style.zIndex = '10';
 
             boxEl.onclick = (e) => {
@@ -514,37 +470,20 @@ document.addEventListener('DOMContentLoaded', async () => {
                 switchTab(2);
             };
 
-            boxEl.onmouseenter = () => {
-                if (selectedRegionIdx !== idx) {
-                    boxEl.style.backgroundColor = isAccepted ? 'rgba(0, 133, 93, 0.20)' : 'rgba(217, 119, 6, 0.20)';
-                }
-            };
-            boxEl.onmouseleave = () => {
-                if (selectedRegionIdx !== idx) {
-                    boxEl.style.backgroundColor = isAccepted ? 'rgba(0, 133, 93, 0.08)' : 'rgba(217, 119, 6, 0.08)';
-                }
-            };
+            const tag = document.createElement('div');
+            tag.className = 'yolo-tag';
+            tag.style.backgroundColor = boxColor;
+            tag.style.left = isTopEdge ? '0' : '-2px';
+            if (isTopEdge) {
+                tag.style.top = '0';
+                tag.style.borderRadius = '0 0 6px 0';
+            } else {
+                tag.style.bottom = '100%';
+                tag.style.borderRadius = '6px 6px 0 0';
+            }
+            tag.textContent = tagLabel;
 
-            boxEl.innerHTML = `
-                <div class="yolo-tag select-none" style="
-                    position: absolute;
-                    ${labelPositionStyle}
-                    background-color: ${boxColor};
-                    color: #ffffff;
-                    font-size: 11px;
-                    font-weight: 700;
-                    line-height: 1.2;
-                    padding: 1.5px 5px;
-                    white-space: nowrap;
-                    pointer-events: none;
-                    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 3px;
-                ">
-                    <span style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif;">${tagLabel}</span>
-                </div>
-            `;
+            boxEl.appendChild(tag);
             bboxContainer.appendChild(boxEl);
         });
 
@@ -554,20 +493,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     function updateBoxHighlight(activeIdx) {
         document.querySelectorAll('.leaf-box').forEach((box) => {
             const idx = parseInt(box.dataset.regionIndex, 10);
-            const isSelected = (idx === activeIdx);
+            const isSelected = idx === activeIdx;
             const isAccepted = box.dataset.accepted === 'true';
-            const baseColor = isAccepted ? '#00855d' : '#da3437';
+            const baseColor = isAccepted ? '#166534' : '#b45309';
 
             if (isSelected) {
                 box.style.border = `2.5px solid ${baseColor}`;
                 box.style.boxShadow = `0 0 0 2px #ffffff, 0 0 10px ${baseColor}`;
                 box.style.zIndex = '30';
-                box.style.backgroundColor = isAccepted ? 'rgba(0, 133, 93, 0.22)' : 'rgba(218, 52, 55, 0.22)';
+                box.style.backgroundColor = isAccepted ? 'rgba(22, 101, 52, 0.20)' : 'rgba(180, 83, 9, 0.20)';
             } else {
                 box.style.border = `2px solid ${baseColor}`;
                 box.style.boxShadow = 'none';
                 box.style.zIndex = '10';
-                box.style.backgroundColor = isAccepted ? 'rgba(0, 133, 93, 0.08)' : 'rgba(218, 52, 55, 0.08)';
+                box.style.backgroundColor = isAccepted ? 'rgba(22, 101, 52, 0.08)' : 'rgba(180, 83, 9, 0.08)';
             }
         });
     }
@@ -579,20 +518,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // =================================================================
-    // QUICK SWITCHER CHIPS
-    // =================================================================
-
     function renderRegionChips(regions) {
         if (!leafChipScroller) return;
-        leafChipScroller.innerHTML = '';
+        leafChipScroller.replaceChildren();
 
         if (!regions || regions.length === 0) {
-            if (chipsTitle) chipsTitle.innerText = 'Tidak ada daun terpisah (Analisis Utuh)';
+            if (chipsTitle) chipsTitle.textContent = 'Tidak ada daun terpisah (Analisis Utuh)';
             return;
         }
 
-        if (chipsTitle) chipsTitle.innerText = `Lompat ke Nomor Daun (${regions.length} Bagian):`;
+        if (chipsTitle) chipsTitle.textContent = `Lompat ke Nomor Daun (${regions.length} Bagian):`;
 
         regions.forEach((r, idx) => {
             const regNum = r.region_id !== undefined ? r.region_id + 1 : idx + 1;
@@ -601,21 +536,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             const chip = document.createElement('button');
             chip.type = 'button';
             chip.id = `chip-region-${idx}`;
-            chip.className = `leaf-chip shrink-0 px-2.5 py-1 rounded-xl text-label-sm font-label-sm transition-all select-none ${
-                isAccepted 
-                    ? 'bg-surface-container hover:bg-secondary-fixed text-on-surface' 
-                    : 'bg-surface-container hover:bg-tertiary-fixed text-on-surface'
-            }`;
-            chip.innerText = `#${regNum} (${isAccepted ? 'Yakin' : 'Dicek'})`;
-            chip.onclick = () => selectLeaf(idx);
+            chip.className = `leaf-chip${isAccepted ? '' : ' is-review'}`;
+            chip.dataset.regionIndex = String(idx);
+            chip.setAttribute('aria-pressed', String(idx === selectedRegionIdx));
+            chip.textContent = `#${regNum} (${isAccepted ? 'Yakin' : 'Dicek'})`;
+            chip.addEventListener('click', () => selectLeaf(idx));
 
             leafChipScroller.appendChild(chip);
         });
     }
-
-    // =================================================================
-    // LEAF SELECTION & INSPECTION DETAILS
-    // =================================================================
 
     function selectLeaf(idx) {
         if (!currentResult || !currentResult.regions || !currentResult.regions[idx]) return;
@@ -625,60 +554,40 @@ document.addEventListener('DOMContentLoaded', async () => {
         const isAccepted = isRegionAccepted(r);
         const diagName = friendlyDiseaseName(r.final_diagnosis || r.resnet_class || r.resnet_label || 'Tanaman');
 
-        // Update active chip highlight
-        document.querySelectorAll('.leaf-chip').forEach((c, i) => {
-            if (i === idx) {
-                c.className = `leaf-chip shrink-0 px-2.5 py-1 rounded-xl text-label-sm font-label-sm shadow-sm ring-2 ring-primary font-semibold ${
-                    isAccepted ? 'bg-secondary-fixed text-on-secondary-fixed-variant' : 'bg-tertiary-fixed text-on-tertiary-fixed-variant'
-                }`;
-            } else {
-                c.className = 'leaf-chip shrink-0 px-2.5 py-1 rounded-xl text-label-sm font-label-sm bg-surface-container hover:bg-surface-container-high text-on-surface';
-            }
+        document.querySelectorAll('.leaf-chip').forEach((c) => {
+            const cIdx = Number(c.dataset.regionIndex);
+            const active = cIdx === idx;
+            c.classList.toggle('is-selected', active);
+            c.setAttribute('aria-pressed', String(active));
         });
 
-        // Update active bounding box highlight
         updateBoxHighlight(idx);
 
-        // Highlight table row
-        document.querySelectorAll('#farmerTableBody tr').forEach((tr, i) => {
-            if (i === idx) {
-                tr.classList.add('bg-primary-container/10', 'font-semibold');
-            } else {
-                tr.classList.remove('bg-primary-container/10', 'font-semibold');
-            }
+        document.querySelectorAll('#farmerTableBody tr[data-region-index]').forEach((tr) => {
+            const rIdx = Number(tr.dataset.regionIndex);
+            tr.setAttribute('aria-selected', String(rIdx === idx));
         });
 
-        // Update Tab 2 (IACE Module)
-        if (tab2Heading) tab2Heading.innerText = `Modul Perbaikan Citra IACE — Daun #${regNum}`;
-        if (tab2Subheading) tab2Subheading.innerText = `Image Adaptation & Contrast Enhancement • ${diagName} (${shortIndonesianName(diagName)})`;
+        if (tab2Heading) tab2Heading.textContent = `Modul Perbaikan Citra IACE — Daun #${regNum}`;
+        if (tab2Subheading) tab2Subheading.textContent = `Image Adaptation & Contrast Enhancement · ${diagName} (${shortIndonesianName(diagName)})`;
         if (tab2ContrastBadge) {
-            tab2ContrastBadge.className = isAccepted
-                ? 'px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold flex items-center gap-1'
-                : 'px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold flex items-center gap-1';
-            tab2ContrastBadge.innerHTML = `<span class="material-symbols-outlined text-[14px]">trending_up</span>Kontras Ditingkatkan`;
+            tab2ContrastBadge.className = `status-pill ${isAccepted ? 'status-pill--verified' : 'status-pill--review'}`;
+            tab2ContrastBadge.textContent = 'Kontras Ditingkatkan';
         }
 
-        const cropSrc = r.crop_image || r.image_url || overviewImage.src;
-        const claheSrc = r.clahe_image || cropSrc;
+        const cropSrc = r.crop_image || r.image_url || (overviewImage ? overviewImage.src : '');
         const iaceSrc = r.iace_image || cropSrc;
 
         if (tab2CropImg) tab2CropImg.src = cropSrc;
-        if (tab2ClaheImg) tab2ClaheImg.src = claheSrc;
         if (tab2IaceImg) tab2IaceImg.src = iaceSrc;
+        if (tab2GammaValue) tab2GammaValue.textContent = typeof r.gamma === 'number' ? r.gamma.toFixed(2) : '—';
+        if (tab2EntropyValue) tab2EntropyValue.textContent = typeof r.entropy === 'number' ? `${r.entropy.toFixed(2)} bits` : '—';
 
-        if (tab2GammaValue) tab2GammaValue.innerText = r.gamma ? r.gamma.toFixed(2) : '0.85';
-        if (tab2EntropyValue) tab2EntropyValue.innerText = r.entropy ? `${r.entropy.toFixed(2)} bits` : '7.42 bits';
-
-        // Update Tab 3 (Grad-CAM XAI)
-        if (tab3Heading) tab3Heading.innerText = `Inspeksi Grad-CAM — Bagian Daun #${regNum}`;
-        if (tab3Dot) {
-            tab3Dot.className = `w-2.5 h-2.5 rounded-full ${isAccepted ? 'bg-primary' : 'bg-tertiary'}`;
-        }
+        if (tab3Heading) tab3Heading.textContent = `Inspeksi Grad-CAM — Daun #${regNum}`;
+        if (tab3Dot) tab3Dot.className = `status-dot ${isAccepted ? 'status-dot--verified' : 'status-dot--review'}`;
         if (tab3StatusBadge) {
-            tab3StatusBadge.className = isAccepted
-                ? 'px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold'
-                : 'px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold';
-            tab3StatusBadge.innerText = isAccepted ? 'Meyakinkan' : 'Perlu Dicek Kembali';
+            tab3StatusBadge.className = `status-pill ${isAccepted ? 'status-pill--verified' : 'status-pill--review'}`;
+            tab3StatusBadge.textContent = isAccepted ? 'Meyakinkan' : 'Perlu Dicek';
         }
 
         if (tab3InputImg) tab3InputImg.src = iaceSrc;
@@ -694,61 +603,75 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (tab3GradcamPlaceholder) tab3GradcamPlaceholder.classList.remove('hidden');
         }
 
-        const conf = r.resnet_confidence || r.resnet_prob || r.resnet_conf || 0.85;
-        const confPct = Math.round(conf <= 1 ? conf * 100 : conf);
+        const confRaw = getRawConfidence(r);
+        const confStr = formatConfidencePct(confRaw);
+        const yoloRaw = getRawYoloConf(r);
+        const yoloStr = yoloRaw !== null ? `${(yoloRaw <= 1 ? yoloRaw * 100 : yoloRaw).toFixed(1)}%` : '—';
 
         if (tab3AnalysisText) {
-            tab3AnalysisText.innerHTML = `
-                Skor keyakinan inferensi ResNet9 untuk kelas <strong>${diagName} (${shortIndonesianName(diagName)})</strong> adalah <strong>${confPct}%</strong>.
-                Grad-CAM mengonfirmasi fokus atensi visual jaringan saraf terpusat pada batas lesi aktif yang dipertajam melalui perbaikan adaptif IACE.
-            `;
+            tab3AnalysisText.textContent = confRaw !== null
+                ? `Skor keyakinan ResNet9 untuk ${diagName} (${shortIndonesianName(diagName)}) adalah ${confStr}. Peta Grad-CAM menyoroti area lesi yang dipertajam melalui IACE.`
+                : `Skor keyakinan ResNet9 tidak tersedia untuk ${diagName}. Periksa langsung area daun di lapangan.`;
         }
 
         if (tab3TechDetails) {
-            tab3TechDetails.innerHTML = `
-                <div class="flex justify-between"><span>Region ID:</span><strong>#${regNum}</strong></div>
-                <div class="flex justify-between"><span>Status Pipeline:</span><strong>${r.status || 'SUPPORTED'}</strong></div>
-                <div class="flex justify-between"><span>YOLO Detection Conf:</span><strong>${(((r.yolo_confidence || r.yolo_conf || 0.88)) * 100).toFixed(1)}%</strong></div>
-                <div class="flex justify-between"><span>ResNet Classification Conf:</span><strong>${confPct}%</strong></div>
-            `;
+            tab3TechDetails.replaceChildren();
+            [
+                ['Region ID', `#${regNum}`],
+                ['Status Pipeline', r.status || r.pipeline_status || '—'],
+                ['Deteksi YOLO', yoloStr],
+                ['Keyakinan ResNet9', confStr]
+            ].forEach(([label, val]) => {
+                const row = document.createElement('div');
+                row.className = 'tech-details-row';
+                const k = document.createElement('span');
+                k.className = 'text-muted';
+                k.textContent = label;
+                const v = document.createElement('strong');
+                v.className = 'tabular';
+                v.textContent = val;
+                row.append(k, v);
+                tab3TechDetails.appendChild(row);
+            });
         }
     }
     window.selectLeaf = selectLeaf;
 
-    // On-demand Grad-CAM fetch button
     if (tab3BtnFetch) {
         tab3BtnFetch.addEventListener('click', async () => {
             if (!currentResult || !currentResult.regions || !currentResult.regions[selectedRegionIdx]) return;
-            const r = currentResult.regions[selectedRegionIdx];
-            const historyId = currentResult.history_id;
+            const requestedIdx = selectedRegionIdx;
+            const r = currentResult.regions[requestedIdx];
+            const hId = currentResult.history_id;
             const token = Auth.getToken();
 
-            if (!historyId || !token) {
-                alert('ID riwayat tidak ditemukan untuk memanggil Grad-CAM.');
+            if (!hId || !token) {
+                showError('ID riwayat tidak ditemukan untuk memanggil Grad-CAM.');
                 return;
             }
 
             if (tab3Spin) tab3Spin.classList.remove('hidden');
             tab3BtnFetch.disabled = true;
 
-            const regionNumber = (r.region_id !== undefined ? r.region_id : selectedRegionIdx) + 1;
-
             try {
-                const res = await fetch(`${CONFIG.API_BASE_URL}/predict/explain/${historyId}?region=${regionNumber}`, {
+                const regionNumber = (r.region_id !== undefined ? r.region_id : requestedIdx) + 1;
+                const res = await fetch(`${CONFIG.API_BASE_URL}/predict/explain/${hId}?region=${regionNumber}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.message || 'Gagal menghasilkan Grad-CAM');
+                const text = await res.text();
+                let data = {};
+                try { data = JSON.parse(text); } catch (_) { throw new Error('Respon Grad-CAM bukan JSON valid.'); }
+                if (!res.ok) throw new Error(data.message || 'Gagal menghasilkan Grad-CAM.');
 
                 const exp = data.data || {};
                 r.gradcam_overlay = exp.gradcam_overlay;
-                if (tab3GradcamImg && r.gradcam_overlay) {
+                if (selectedRegionIdx === requestedIdx && tab3GradcamImg && r.gradcam_overlay) {
                     tab3GradcamImg.src = r.gradcam_overlay;
                     tab3GradcamImg.classList.remove('hidden');
                     if (tab3GradcamPlaceholder) tab3GradcamPlaceholder.classList.add('hidden');
                 }
             } catch (err) {
-                alert(err.message || 'Gagal menghasilkan visualisasi Grad-CAM.');
+                showError(err.message || 'Gagal menghasilkan visualisasi Grad-CAM.');
             } finally {
                 if (tab3Spin) tab3Spin.classList.add('hidden');
                 tab3BtnFetch.disabled = false;
@@ -756,25 +679,28 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // =================================================================
-    // TAB 1: LEAVES TABLE & SEARCH & FILTERS
-    // =================================================================
-
     function renderLeavesTable(regions) {
         if (!farmerTableBody) return;
-        farmerTableBody.innerHTML = '';
+        farmerTableBody.replaceChildren();
 
         if (!regions || regions.length === 0) {
-            farmerTableBody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-on-surface-variant font-label-md">Tidak ada data daun terdeteksi.</td></tr>`;
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 4;
+            td.className = 'text-muted';
+            td.style.textAlign = 'center';
+            td.textContent = 'Tidak ada data daun terdeteksi.';
+            tr.appendChild(td);
+            farmerTableBody.appendChild(tr);
             return;
         }
 
         const acceptedCount = regions.filter(isRegionAccepted).length;
         const reviewCount = regions.length - acceptedCount;
 
-        if (filterAllBtn) filterAllBtn.innerText = `Semua (${regions.length})`;
-        if (filterReviewBtn) filterReviewBtn.innerText = `Dicek (${reviewCount})`;
-        if (filterAcceptedBtn) filterAcceptedBtn.innerText = `Meyakinkan (${acceptedCount})`;
+        if (filterAllBtn) filterAllBtn.textContent = `Semua (${regions.length})`;
+        if (filterReviewBtn) filterReviewBtn.textContent = `Dicek (${reviewCount})`;
+        if (filterAcceptedBtn) filterAcceptedBtn.textContent = `Meyakinkan (${acceptedCount})`;
 
         const query = (leafSearchInput ? leafSearchInput.value : '').toLowerCase().trim();
 
@@ -783,62 +709,65 @@ document.addEventListener('DOMContentLoaded', async () => {
             const isAccepted = isRegionAccepted(r);
             const diag = friendlyDiseaseName(r.final_diagnosis || r.resnet_class || r.resnet_label || 'Daun Tomat');
             const indSub = shortIndonesianName(r.final_diagnosis || r.resnet_class || r.resnet_label || '');
-            const conf = r.resnet_confidence || r.resnet_prob || r.resnet_conf || 0.85;
-            const confPct = Math.round(conf <= 1 ? conf * 100 : conf);
+            const confRaw = getRawConfidence(r);
+            const confText = confRaw !== null ? `${formatConfidencePct(confRaw)} keyakinan` : 'Skor —';
 
-            // Filter status
             if (currentFilter === 'accepted' && !isAccepted) return;
             if (currentFilter === 'review' && isAccepted) return;
 
-            // Search filter
             if (query) {
                 const matchNum = `#${regNum}`.includes(query) || `${regNum}`.includes(query);
-                const matchDiag = diag.toLowerCase().includes(query);
+                const matchDiag = diag.toLowerCase().includes(query) || indSub.toLowerCase().includes(query);
                 if (!matchNum && !matchDiag) return;
             }
 
             const tr = document.createElement('tr');
-            tr.className = 'hover:bg-surface-container cursor-pointer transition-colors border-b border-surface-container-high/60';
-            tr.onclick = () => {
+            tr.dataset.regionIndex = String(idx);
+            tr.setAttribute('aria-selected', String(idx === selectedRegionIdx));
+            tr.style.cursor = 'pointer';
+            tr.addEventListener('click', () => {
                 selectLeaf(idx);
                 switchTab(2);
-            };
+            });
 
-            const numColor = isAccepted ? 'text-primary' : 'text-tertiary';
-            const badgeClass = isAccepted 
-                ? 'bg-secondary-fixed text-on-secondary-fixed-variant' 
-                : 'bg-tertiary-fixed text-on-tertiary-fixed-variant';
+            const tdNum = document.createElement('td');
+            tdNum.className = `t-label-lg tabular ${isAccepted ? 'text-primary' : 'text-review'}`;
+            tdNum.textContent = `#${regNum}`;
 
-            tr.innerHTML = `
-                <td class="py-2.5 px-3 font-semibold ${numColor}">#${regNum}</td>
-                <td class="py-2.5 px-3">
-                    <span class="font-medium text-on-surface">${diag}</span>
-                    <span class="text-on-surface-variant text-[11px] block font-label-sm">${indSub} • ${confPct}% keyakinan</span>
-                </td>
-                <td class="py-2.5 px-3">
-                    <span class="px-2 py-0.5 rounded-full ${badgeClass} font-label-sm text-label-sm">
-                        ${isAccepted ? 'Meyakinkan' : 'Perlu Dicek'}
-                    </span>
-                </td>
-                <td class="py-2.5 px-3 text-right">
-                    <button type="button" class="px-2.5 py-1 bg-surface-container hover:bg-primary hover:text-on-primary rounded-lg text-on-surface font-label-sm text-label-sm transition-colors">
-                        Inspeksi
-                    </button>
-                </td>
-            `;
+            const tdDiag = document.createElement('td');
+            const diagTitle = document.createElement('div');
+            diagTitle.className = 't-title-sm';
+            diagTitle.textContent = diag;
+            const diagSub = document.createElement('div');
+            diagSub.className = 't-body-sm text-muted tabular';
+            diagSub.textContent = `${indSub} · ${confText}`;
+            tdDiag.append(diagTitle, diagSub);
 
+            const tdStatus = document.createElement('td');
+            const badge = document.createElement('span');
+            badge.className = `status-pill ${isAccepted ? 'status-pill--verified' : 'status-pill--review'}`;
+            badge.textContent = isAccepted ? 'Meyakinkan' : 'Perlu Dicek';
+            tdStatus.appendChild(badge);
+
+            const tdAct = document.createElement('td');
+            tdAct.style.textAlign = 'right';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'm3-btn m3-btn--tonal m3-btn--sm';
+            btn.textContent = 'Inspeksi';
+            tdAct.appendChild(btn);
+
+            tr.append(tdNum, tdDiag, tdStatus, tdAct);
             farmerTableBody.appendChild(tr);
         });
     }
 
     function setFilterActive(activeBtn) {
-        [filterAllBtn, filterReviewBtn, filterAcceptedBtn].forEach(b => {
+        [filterAllBtn, filterReviewBtn, filterAcceptedBtn].forEach((b) => {
             if (!b) return;
-            if (b === activeBtn) {
-                b.className = 'px-2.5 py-1 bg-surface-container-lowest text-on-surface font-label-sm text-label-sm rounded-lg shadow-sm font-semibold';
-            } else {
-                b.className = 'px-2.5 py-1 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm rounded-lg';
-            }
+            const active = b === activeBtn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', String(active));
         });
     }
 
@@ -863,7 +792,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (currentResult) renderLeavesTable(currentResult.regions);
         });
     }
-
     if (leafSearchInput) {
         leafSearchInput.addEventListener('input', () => {
             if (currentResult) renderLeavesTable(currentResult.regions);
