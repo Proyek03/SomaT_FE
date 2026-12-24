@@ -1,0 +1,229 @@
+/* ==========================================================================
+   SomaT Material Design 3 — Botanical Green Tokens (Zero-Build)
+   Supports Light & Dark Mode + Google M3 Emphasized Type Scale
+   Font: Self-hosted Google Sans Flex (OFL)
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Google Sans Flex';
+  src: url('../assets/fonts/google-sans-flex-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Typography Families — Google M3 Standard */
+  --md-ref-typeface-brand: 'Google Sans Flex', 'Google Sans', Roboto, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --md-ref-typeface-plain: 'Google Sans Flex', 'Google Sans', Roboto, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --md-ref-typeface-mono: 'Roboto Mono', ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Official Google Material Design 3 Type Scale (15 Roles — m3.material.io) */
+  --md-sys-typescale-display-lg: 3.5625rem;      /* 57px */
+  --md-sys-typescale-display-lg-lh: 4rem;        /* 64px */
+  --md-sys-typescale-display-md: 2.8125rem;      /* 45px */
+  --md-sys-typescale-display-md-lh: 3.25rem;     /* 52px */
+  --md-sys-typescale-display-sm: 2.25rem;        /* 36px */
+  --md-sys-typescale-display-sm-lh: 2.75rem;     /* 44px */
+
+  --md-sys-typescale-headline-lg: 2rem;          /* 32px */
+  --md-sys-typescale-headline-lg-lh: 2.5rem;     /* 40px */
+  --md-sys-typescale-headline-md: 1.75rem;       /* 28px */
+  --md-sys-typescale-headline-md-lh: 2.25rem;    /* 36px */
+  --md-sys-typescale-headline-sm: 1.5rem;        /* 24px */
+  --md-sys-typescale-headline-sm-lh: 2rem;       /* 32px */
+
+  --md-sys-typescale-title-lg: 1.375rem;         /* 22px */
+  --md-sys-typescale-title-lg-lh: 1.75rem;       /* 28px */
+  --md-sys-typescale-title-md: 1rem;             /* 16px */
+  --md-sys-typescale-title-md-lh: 1.5rem;        /* 24px */
+  --md-sys-typescale-title-md-ls: 0.15px;
+  --md-sys-typescale-title-sm: 0.875rem;         /* 14px */
+  --md-sys-typescale-title-sm-lh: 1.25rem;       /* 20px */
+  --md-sys-typescale-title-sm-ls: 0.1px;
+
+  --md-sys-typescale-body-lg: 1rem;              /* 16px */
+  --md-sys-typescale-body-lg-lh: 1.5rem;         /* 24px */
+  --md-sys-typescale-body-lg-ls: 0.25px;
+  --md-sys-typescale-body-md: 0.875rem;          /* 14px */
+  --md-sys-typescale-body-md-lh: 1.25rem;        /* 20px */
+  --md-sys-typescale-body-md-ls: 0.25px;
+  --md-sys-typescale-body-sm: 0.75rem;           /* 12px */
+  --md-sys-typescale-body-sm-lh: 1rem;           /* 16px */
+  --md-sys-typescale-body-sm-ls: 0.4px;
+
+  --md-sys-typescale-label-lg: 0.875rem;         /* 14px */
+  --md-sys-typescale-label-lg-lh: 1.25rem;       /* 20px */
+  --md-sys-typescale-label-lg-ls: 0.1px;
+  --md-sys-typescale-label-md: 0.75rem;          /* 12px */
+  --md-sys-typescale-label-md-lh: 1rem;          /* 16px */
+  --md-sys-typescale-label-md-ls: 0.5px;
+  --md-sys-typescale-label-sm: 0.6875rem;        /* 11px */
+  --md-sys-typescale-label-sm-lh: 1rem;          /* 16px */
+  --md-sys-typescale-label-sm-ls: 0.5px;
+
+  /* Google M3 Emphasized Type Scale Weights */
+  --md-sys-typescale-weight-display: 650;
+  --md-sys-typescale-weight-headline: 600;
+  --md-sys-typescale-weight-title: 600;
+  --md-sys-typescale-weight-label: 600;
+  --md-sys-typescale-weight-metric: 700;
+  --md-sys-typescale-weight-regular: 400;
+
+  /* M3 Shape Scale */
+  --md-sys-shape-corner-none: 0px;
+  --md-sys-shape-corner-xs: 4px;
+  --md-sys-shape-corner-sm: 8px;
+  --md-sys-shape-corner-md: 12px;
+  --md-sys-shape-corner-lg: 16px;
+  --md-sys-shape-corner-lg-inc: 20px;
+  --md-sys-shape-corner-xl: 28px;
+  --md-sys-shape-corner-full: 9999px;
+
+  /* Spacing Scale (4px baseline grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Elevation & Motion */
+  --md-sys-elevation-0: none;
+  --md-sys-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.08), 0 1px 3px 1px rgba(0, 0, 0, 0.05);
+  --md-sys-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.1), 0 2px 6px 2px rgba(0, 0, 0, 0.07);
+  --md-sys-elevation-3: 0 4px 10px 3px rgba(0, 0, 0, 0.09), 0 1px 3px rgba(0, 0, 0, 0.08);
+  --md-sys-motion-duration-short: 150ms;
+  --md-sys-motion-duration-medium: 240ms;
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Botanical Green Structural Defaults */
+  --theme-radius-card: 20px;
+  --theme-radius-hero: 28px;
+  --theme-radius-control: 9999px;
+  --theme-radius-input: 12px;
+  --theme-card-padding: 20px;
+  --theme-grid-gap: 16px;
+  --theme-photo-radius: 20px 44px 20px 20px;
+}
+
+/* ==========================================================================
+   M3 BOTANICAL GREEN — LIGHT MODE (Default, Seed #166534)
+   ========================================================================== */
+:root,
+[data-mode="light"] {
+  color-scheme: light;
+  --md-sys-color-primary: #166534;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #c5f0c9;
+  --md-sys-color-on-primary-container: #072914;
+
+  --md-sys-color-secondary: #486452;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #cbe9d3;
+  --md-sys-color-on-secondary-container: #0c2416;
+
+  --md-sys-color-tertiary: #7b4e24;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #ffdfc2;
+  --md-sys-color-on-tertiary-container: #2e1702;
+
+  --md-sys-color-error: #b3261e;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #f9dedc;
+  --md-sys-color-on-error-container: #410e0b;
+
+  --md-sys-color-surface: #f6faf2;
+  --md-sys-color-surface-dim: #d6dcd3;
+  --md-sys-color-surface-bright: #f6faf2;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #eff5ea;
+  --md-sys-color-surface-container: #e8efe3;
+  --md-sys-color-surface-container-high: #e1e9dc;
+  --md-sys-color-surface-container-highest: #dae3d4;
+
+  --md-sys-color-on-surface: #171f19;
+  --md-sys-color-on-surface-variant: #3f4b42;
+  --md-sys-color-outline: #6d7b70;
+  --md-sys-color-outline-variant: #bdc9be;
+  --md-sys-color-inverse-surface: #2b332d;
+  --md-sys-color-inverse-on-surface: #edf3e8;
+  --md-sys-color-inverse-primary: #8fd99c;
+  --md-sys-color-scrim: rgba(16, 26, 18, 0.56);
+
+  --md-sys-state-hover: rgba(22, 101, 52, 0.08);
+  --md-sys-state-pressed: rgba(22, 101, 52, 0.12);
+
+  /* Agronomic Domain Status Tokens (WCAG AA >= 4.5:1) */
+  --somat-verified-bg: #c9efd1;
+  --somat-verified-fg: #0b4220;
+  --somat-verified-accent: #166534;
+  --somat-review-bg: #ffe0b5;
+  --somat-review-fg: #5c3200;
+  --somat-review-accent: #b45309;
+  --somat-low-bg: #e1e7df;
+  --somat-low-fg: #3b463d;
+  --somat-low-accent: #5d6a60;
+}
+
+/* ==========================================================================
+   M3 BOTANICAL GREEN — DARK MODE
+   ========================================================================== */
+[data-mode="dark"] {
+  color-scheme: dark;
+  --md-sys-color-primary: #8fd99c;
+  --md-sys-color-on-primary: #003917;
+  --md-sys-color-primary-container: #0f5228;
+  --md-sys-color-on-primary-container: #cbf5d0;
+
+  --md-sys-color-secondary: #b2ceb8;
+  --md-sys-color-on-secondary: #1d3525;
+  --md-sys-color-secondary-container: #334c3b;
+  --md-sys-color-on-secondary-container: #cdebd5;
+
+  --md-sys-color-tertiary: #f0bc88;
+  --md-sys-color-on-tertiary: #462605;
+  --md-sys-color-tertiary-container: #613a12;
+  --md-sys-color-on-tertiary-container: #ffdfc2;
+
+  --md-sys-color-error: #f2b8b5;
+  --md-sys-color-on-error: #601410;
+  --md-sys-color-error-container: #8c1d18;
+  --md-sys-color-on-error-container: #f9dedc;
+
+  --md-sys-color-surface: #101511;
+  --md-sys-color-surface-dim: #101511;
+  --md-sys-color-surface-bright: #353b36;
+  --md-sys-color-surface-container-lowest: #0b0f0c;
+  --md-sys-color-surface-container-low: #171d18;
+  --md-sys-color-surface-container: #1b221c;
+  --md-sys-color-surface-container-high: #252c26;
+  --md-sys-color-surface-container-highest: #303731;
+
+  --md-sys-color-on-surface: #e1e8df;
+  --md-sys-color-on-surface-variant: #becac0;
+  --md-sys-color-outline: #889489;
+  --md-sys-color-outline-variant: #3f4a41;
+  --md-sys-color-inverse-surface: #e1e8df;
+  --md-sys-color-inverse-on-surface: #2b332d;
+  --md-sys-color-inverse-primary: #166534;
+  --md-sys-color-scrim: rgba(0, 0, 0, 0.72);
+
+  --md-sys-state-hover: rgba(143, 217, 156, 0.1);
+  --md-sys-state-pressed: rgba(143, 217, 156, 0.16);
+
+  --somat-verified-bg: #153e23;
+  --somat-verified-fg: #a6ebb3;
+  --somat-verified-accent: #6ee787;
+  --somat-review-bg: #4a2e08;
+  --somat-review-fg: #ffd599;
+  --somat-review-accent: #fbbf24;
+  --somat-low-bg: #2a312b;
+  --somat-low-fg: #c2cdc4;
+  --somat-low-accent: #9aa79c;
+
+  --md-sys-elevation-1: 0 1px 3px rgba(0, 0, 0, 0.36);
+  --md-sys-elevation-2: 0 3px 8px rgba(0, 0, 0, 0.44);
+  --md-sys-elevation-3: 0 6px 16px rgba(0, 0, 0, 0.52);
+}
