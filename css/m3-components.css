@@ -235,6 +235,15 @@ a {
 .m3-card--filled { background-color: var(--md-sys-color-surface-container-low); }
 .m3-card--outlined { background-color: var(--md-sys-color-surface-container-lowest); border: 1px solid var(--md-sys-color-outline-variant); }
 
+[data-mode="dark"] .m3-card--elevated,
+[data-mode="dark"] .m3-card--outlined,
+[data-mode="dark"] .m3-auth-card {
+  background-color: var(--md-sys-color-surface-container-low);
+}
+[data-mode="dark"] .m3-field__input {
+  background-color: var(--md-sys-color-surface-container);
+}
+
 /* ==========================================================================
    M3 Chips & Semantic Status Pills
    ========================================================================== */
