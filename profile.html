@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="id" data-mode="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil Pengguna · SomaT</title>
+  <link rel="stylesheet" href="css/m3-tokens.css">
+  <link rel="stylesheet" href="css/m3-components.css">
+  <script src="js/m3-theme.js"></script>
+</head>
+<body>
+  <div class="m3-app-shell">
+    <!-- Desktop M3 Navigation Rail (>= 840px) -->
+    <aside class="m3-nav-rail" aria-label="Navigasi utama">
+      <a class="m3-nav-rail__brand" href="index.html" aria-label="SomaT Beranda">
+        <span data-icon="eco" data-icon-size="lg"></span>
+      </a>
+      <a class="m3-nav-rail__fab" href="index.html" title="Periksa foto daun baru" aria-label="Periksa foto daun baru">
+        <span data-icon="plus" data-icon-size="lg"></span>
+      </a>
+      <nav class="m3-nav-rail__items">
+        <a class="m3-nav-item" href="index.html">
+          <span class="m3-nav-item__indicator"><span data-icon="scan"></span></span>
+          <span>Periksa</span>
+        </a>
+        <a class="m3-nav-item" href="history.html">
+          <span class="m3-nav-item__indicator"><span data-icon="history"></span></span>
+          <span>Riwayat</span>
+        </a>
+        <a class="m3-nav-item" href="profile.html" aria-current="page">
+          <span class="m3-nav-item__indicator"><span data-icon="person"></span></span>
+          <span>Profil</span>
+        </a>
+      </nav>
+      <button type="button" class="m3-nav-item" data-toggle-mode aria-pressed="false">
+        <span class="m3-nav-item__indicator"><span data-mode-icon><span data-icon="moon" data-icon-size="sm"></span></span></span>
+        <span data-mode-label>Gelap</span>
+      </button>
+      <button type="button" id="logoutBtn" class="m3-nav-item">
+        <span class="m3-nav-item__indicator"><span data-icon="logout"></span></span>
+        <span>Keluar</span>
+      </button>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="m3-app-main">
+      <header class="m3-topbar">
+        <div class="m3-topbar__title-wrap">
+          <div>
+            <h1 class="t-title-lg">Profil Pengguna</h1>
+            <p class="t-body-sm text-muted">Kelola informasi akun, keamanan kata sandi, dan preferensi tampilan Anda</p>
+          </div>
+        </div>
+        <div class="m3-topbar__actions">
+          <button type="button" class="m3-icon-btn" data-toggle-mode aria-pressed="false" aria-label="Ganti mode tema">
+            <span data-mode-icon><span data-icon="moon" data-icon-size="sm"></span></span>
+          </button>
+          <a href="index.html" class="m3-btn m3-btn--filled m3-btn--sm">
+            <span data-icon="camera" data-icon-size="sm"></span>
+            Periksa Baru
+          </a>
+          <a href="profile.html" class="m3-user-pill" aria-current="page">
+            <span class="m3-avatar"><span data-icon="person" data-icon-size="sm"></span></span>
+            <span id="userName" class="t-label-md m3-user-pill__name">Petani</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <!-- Global Fetch Warning (if backend unreachable) -->
+        <div id="profileLoadError" class="m3-banner m3-banner--error hidden" role="alert"></div>
+
+        <!-- Identity Hero Banner -->
+        <section class="profile-hero" aria-label="Ringkasan akun pengguna">
+          <div class="profile-identity">
+            <div id="profileInitials" class="profile-avatar-lg" aria-hidden="true">PT</div>
+            <div style="min-width:0">
+              <h2 id="profileDisplayName" class="t-headline-md" style="overflow:hidden;text-overflow:ellipsis">Memuat akun…</h2>
+              <p id="profileDisplayEmail" class="t-body-md summary-primary__sub" style="margin-top:2px;overflow:hidden;text-overflow:ellipsis">—</p>
+              <p id="profileJoinedDate" class="t-body-sm summary-primary__sub" style="margin-top:6px">Bergabung —</p>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <a href="history.html" class="m3-btn m3-btn--filled m3-btn--sm">
+              <span data-icon="history" data-icon-size="sm"></span>
+              Lihat Riwayat
+            </a>
+          </div>
+        </section>
+
+        <!-- Real Activity Stats from Backend -->
+        <section class="profile-stats-grid" aria-label="Statistik aktivitas pemeriksaan">
+          <article class="m3-card m3-card--elevated profile-stat-card">
+            <span class="t-label-md text-muted">Total Pemeriksaan</span>
+            <strong id="statTotalChecks" class="t-headline-md t-metric tabular">0</strong>
+            <span class="t-body-sm text-muted">Catatan tersimpan di akun</span>
+          </article>
+          <article class="m3-card m3-card--elevated profile-stat-card">
+            <span class="t-label-md text-muted">Hasil Meyakinkan</span>
+            <strong id="statVerifiedChecks" class="t-headline-md t-metric tabular text-primary">0</strong>
+            <span class="t-body-sm text-muted">Tervalidasi otomatis</span>
+          </article>
+          <article class="m3-card m3-card--elevated profile-stat-card">
+            <span class="t-label-md text-muted">Perlu Dicek</span>
+            <strong id="statReviewChecks" class="t-headline-md t-metric tabular text-review">0</strong>
+            <span class="t-body-sm text-muted">Disarankan cek lapangan</span>
+          </article>
+          <article class="m3-card m3-card--elevated profile-stat-card">
+            <span class="t-label-md text-muted">Pemeriksaan Terakhir</span>
+            <strong id="statLastCheck" class="t-title-md t-metric tabular" style="margin-top:4px">—</strong>
+            <span class="t-body-sm text-muted">Waktu unggah terbaru</span>
+          </article>
+        </section>
+
+        <!-- Account & Security Forms (Side-by-Side Desktop) -->
+        <section class="profile-forms-grid" aria-label="Pengaturan informasi akun dan kata sandi">
+          <!-- Form 1: Informasi Akun -->
+          <article class="m3-card m3-card--elevated" style="display:flex;flex-direction:column;gap:16px">
+            <div>
+              <h2 class="t-title-lg">Informasi Akun</h2>
+              <p class="t-body-sm text-muted" style="margin-top:4px">Perbarui nama lengkap dan alamat email yang terhubung dengan riwayat kebun Anda.</p>
+            </div>
+
+            <div id="profileAlert" class="m3-banner hidden" role="alert"></div>
+
+            <form id="profileForm" class="m3-auth-form">
+              <div class="m3-field">
+                <label for="profileName" class="m3-field__label">Nama Lengkap</label>
+                <div class="m3-field__control">
+                  <span data-icon="person" data-icon-size="sm" class="m3-field__icon"></span>
+                  <input
+                    id="profileName"
+                    type="text"
+                    class="m3-field__input m3-field__input--leading"
+                    placeholder="Nama lengkap Anda"
+                    maxlength="100"
+                    required
+                    autocomplete="name"
+                  >
+                </div>
+              </div>
+
+              <div class="m3-field">
+                <label for="profileEmail" class="m3-field__label">Alamat Email</label>
+                <div class="m3-field__control">
+                  <span data-icon="mail" data-icon-size="sm" class="m3-field__icon"></span>
+                  <input
+                    id="profileEmail"
+                    type="email"
+                    class="m3-field__input m3-field__input--leading"
+                    placeholder="nama@email.com"
+                    maxlength="150"
+                    required
+                    autocomplete="email"
+                  >
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:flex-end">
+                <button id="saveProfileBtn" type="submit" class="m3-btn m3-btn--filled">
+                  <span data-icon="check" data-icon-size="sm"></span>
+                  Simpan Perubahan
+                </button>
+              </div>
+            </form>
+          </article>
+
+          <!-- Form 2: Ubah Kata Sandi -->
+          <article class="m3-card m3-card--elevated" style="display:flex;flex-direction:column;gap:16px">
+            <div>
+              <h2 class="t-title-lg">Keamanan &amp; Kata Sandi</h2>
+              <p class="t-body-sm text-muted" style="margin-top:4px">Gunakan kata sandi yang kuat (6–72 karakter) untuk melindungi data pemeriksaan kebun Anda.</p>
+            </div>
+
+            <div id="passwordAlert" class="m3-banner hidden" role="alert"></div>
+
+            <form id="passwordForm" class="m3-auth-form">
+              <div class="m3-field">
+                <label for="currentPassword" class="m3-field__label">Kata Sandi Saat Ini</label>
+                <div class="m3-field__control">
+                  <span data-icon="lock" data-icon-size="sm" class="m3-field__icon"></span>
+                  <input
+                    id="currentPassword"
+                    type="password"
+                    class="m3-field__input m3-field__input--leading m3-field__input--trailing"
+                    placeholder="Masukkan kata sandi saat ini"
+                    required
+                    autocomplete="current-password"
+                  >
+                  <button type="button" class="m3-icon-btn m3-field__action" data-toggle-pwd="currentPassword" aria-label="Tampilkan kata sandi saat ini" aria-pressed="false">
+                    <span data-icon="eye" data-icon-size="sm"></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="m3-field">
+                <label for="newPassword" class="m3-field__label">Kata Sandi Baru</label>
+                <div class="m3-field__control">
+                  <span data-icon="lock" data-icon-size="sm" class="m3-field__icon"></span>
+                  <input
+                    id="newPassword"
+                    type="password"
+                    class="m3-field__input m3-field__input--leading m3-field__input--trailing"
+                    placeholder="Minimal 6 karakter"
+                    minlength="6"
+                    maxlength="72"
+                    required
+                    autocomplete="new-password"
+                  >
+                  <button type="button" class="m3-icon-btn m3-field__action" data-toggle-pwd="newPassword" aria-label="Tampilkan kata sandi baru" aria-pressed="false">
+                    <span data-icon="eye" data-icon-size="sm"></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="m3-field">
+                <label for="confirmPassword" class="m3-field__label">Konfirmasi Kata Sandi Baru</label>
+                <div class="m3-field__control">
+                  <span data-icon="lock" data-icon-size="sm" class="m3-field__icon"></span>
+                  <input
+                    id="confirmPassword"
+                    type="password"
+                    class="m3-field__input m3-field__input--leading m3-field__input--trailing"
+                    placeholder="Ulangi kata sandi baru"
+                    minlength="6"
+                    maxlength="72"
+                    required
+                    autocomplete="new-password"
+                  >
+                  <button type="button" class="m3-icon-btn m3-field__action" data-toggle-pwd="confirmPassword" aria-label="Tampilkan konfirmasi kata sandi" aria-pressed="false">
+                    <span data-icon="eye" data-icon-size="sm"></span>
+                  </button>
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:flex-end">
+                <button id="savePasswordBtn" type="submit" class="m3-btn m3-btn--tonal">
+                  <span data-icon="lock" data-icon-size="sm"></span>
+                  Perbarui Kata Sandi
+                </button>
+              </div>
+            </form>
+          </article>
+        </section>
+
+        <!-- Display Preferences & Session -->
+        <section class="m3-card m3-card--outlined" aria-label="Preferensi tampilan dan sesi">
+          <h2 class="t-title-lg" style="margin-bottom:8px">Tampilan &amp; Sesi</h2>
+
+          <div class="profile-pref-row">
+            <div>
+              <div class="t-title-sm">Mode Tampilan Material Design 3</div>
+              <p class="t-body-sm text-muted">Pilih tema Terang untuk penggunaan luar ruangan di kebun atau Gelap saat malam hari.</p>
+            </div>
+            <div class="m3-segmented" style="max-width:240px" role="group" aria-label="Pilih mode tampilan">
+              <button id="prefModeLight" type="button" class="m3-segmented__btn" data-select-mode="light" aria-pressed="true">
+                <span data-icon="sun" data-icon-size="sm"></span>Terang
+              </button>
+              <button id="prefModeDark" type="button" class="m3-segmented__btn" data-select-mode="dark" aria-pressed="false">
+                <span data-icon="moon" data-icon-size="sm"></span>Gelap
+              </button>
+            </div>
+          </div>
+
+          <div class="profile-pref-row">
+            <div>
+              <div class="t-title-sm">Keluar dari Perangkat Ini</div>
+              <p class="t-body-sm text-muted">Menghapus token sesi dari browser ini tanpa menghapus riwayat pemeriksaan di server.</p>
+            </div>
+            <button id="openLogoutDialogBtn" type="button" class="m3-btn m3-btn--danger-text">
+              <span data-icon="logout" data-icon-size="sm"></span>
+              Keluar Akun
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar (< 840px) -->
+    <nav class="m3-bottom-nav" aria-label="Navigasi ponsel">
+      <a class="m3-nav-item" href="index.html">
+        <span class="m3-nav-item__indicator"><span data-icon="scan"></span></span>
+        <span>Periksa</span>
+      </a>
+      <a class="m3-nav-item" href="history.html">
+        <span class="m3-nav-item__indicator"><span data-icon="history"></span></span>
+        <span>Riwayat</span>
+      </a>
+      <a class="m3-nav-item" href="profile.html" aria-current="page">
+        <span class="m3-nav-item__indicator"><span data-icon="person"></span></span>
+        <span>Profil</span>
+      </a>
+      <button type="button" class="m3-nav-item" data-logout-trigger>
+        <span class="m3-nav-item__indicator"><span data-icon="logout"></span></span>
+        <span>Keluar</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Native M3 Logout Confirmation Dialog -->
+  <dialog id="logout-confirm-modal" class="m3-dialog" aria-labelledby="logoutDialogTitle">
+    <div class="m3-dialog__header">
+      <h2 id="logoutDialogTitle" class="t-headline-sm">Keluar dari Akun?</h2>
+      <button id="close-logout-btn" type="button" class="m3-icon-btn" aria-label="Batal keluar">
+        <span data-icon="close"></span>
+      </button>
+    </div>
+    <div class="m3-dialog__body">
+      <p>Anda perlu memasukkan email dan kata sandi lagi untuk mengakses riwayat pemeriksaan daun tomat.</p>
+    </div>
+    <div class="m3-dialog__footer">
+      <button id="cancel-logout-btn" type="button" class="m3-btn m3-btn--text">Batal</button>
+      <button id="confirm-logout-btn" type="button" class="m3-btn m3-btn--filled">Ya, Keluar</button>
+    </div>
+  </dialog>
+
+  <script src="js/config.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>
